@@ -70,22 +70,22 @@
         const matches = filterRecords(query);
         if (!matches.length) return '<p class="text-sm text-slate-600">Không tìm thấy hồ sơ phù hợp trong danh sách chứng nhận.</p>';
         return matches.map(record => `
-            <article class="product-card lofi-organic-card group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-emerald-200 bg-white shadow-sm transition-all duration-300 hover:shadow-md">
+            <article class="product-card certified-ocop-card lofi-organic-card group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border bg-white shadow-sm transition-all duration-300">
                 <div class="product-card-top flex flex-1 flex-col">
-                    <div class="product-card-image-wrap relative flex h-32 items-center justify-center overflow-hidden bg-gradient-to-br from-emerald-950 via-emerald-800 to-emerald-600 sm:h-36">
-                        <i class="fa-solid fa-certificate absolute right-3 top-1 text-8xl text-white/10" aria-hidden="true"></i>
+                    <div class="product-card-image-wrap certified-ocop-card-image relative flex items-center justify-center overflow-hidden">
+                        <i class="fa-solid fa-certificate absolute right-3 top-1 text-8xl" aria-hidden="true"></i>
                         <div class="absolute left-2 top-2 z-10">
                             <span class="flex w-fit items-center gap-1 rounded-full border border-yellow-200 bg-amber-400 px-2 py-1 text-[9px] font-black uppercase text-amber-950 shadow-sm">
                                 <i class="fa-solid fa-star text-[8px]" aria-hidden="true"></i>
                                 3★ SAO OCOP
                             </span>
                         </div>
-                        <div class="relative z-10 text-center text-amber-100">
+                        <div class="certified-ocop-card-stamp relative z-10 text-center">
                             <div class="text-2xl tracking-[0.3em]" aria-label="3 sao">★★★</div>
-                            <div class="mt-1 text-[10px] font-extrabold uppercase tracking-[0.16em] text-white">Chứng nhận OCOP · Đồng Nai</div>
+                            <div class="mt-1 text-[10px] font-extrabold uppercase tracking-[0.12em]">Chứng nhận OCOP · Đồng Nai</div>
                         </div>
                     </div>
-                    <div class="product-card-body flex flex-1 flex-col space-y-2 bg-white px-3 py-3">
+                    <div class="product-card-body certified-ocop-card-body flex flex-1 flex-col space-y-2 bg-white px-3 py-3">
                         <div class="flex items-center justify-between gap-2 text-[10px] font-bold">
                             <span class="inline-flex items-center gap-1 rounded-md border border-sky-200 bg-sky-100/90 px-1.5 py-1 text-[9.5px] font-semibold text-sky-900">
                                 <i class="fa-solid fa-location-dot text-[8.5px] text-sky-600" aria-hidden="true"></i>
@@ -107,8 +107,8 @@
                         </p>
                     </div>
                 </div>
-                <div class="product-card-footer mt-auto border-t border-emerald-100 bg-emerald-50/70 px-3 py-2">
-                    <span class="text-[10px] font-bold text-emerald-900"><i class="fa-solid fa-circle-check mr-1" aria-hidden="true"></i>Hồ sơ chứng nhận chính thức</span>
+                <div class="product-card-footer certified-ocop-card-footer mt-auto px-3 py-2">
+                    <span class="text-[10px] font-bold"><i class="fa-solid fa-circle-check mr-1" aria-hidden="true"></i>Hồ sơ chứng nhận chính thức</span>
                 </div>
             </article>
         `).join('');

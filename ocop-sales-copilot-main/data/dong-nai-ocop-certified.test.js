@@ -23,6 +23,7 @@ test('official registry search matches Vietnamese names without diacritics', () 
 test('public registry output includes the official star rating and score', () => {
     const html = certifiedOcop.renderPublicList('Rau Nhíp');
     assert.match(html, /product-card/);
+    assert.match(html, /certified-ocop-card-image/);
     assert.match(html, /Rau Nhíp/);
     assert.match(html, /3★ SAO OCOP/);
     assert.match(html, /62 điểm/);
