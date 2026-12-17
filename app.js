@@ -30,14 +30,16 @@ const productAreas = {
   1: "Nga Biên · Đồng Nai",
   2: "Định Quán · Đồng Nai",
   3: "Nhơn Trạch · Đồng Nai",
-  4: "Đồng Nai"
+  4: "Đồng Nai",
+  5: "Tân Triều · Vĩnh Cửu, Đồng Nai"
 };
 
 const productDescriptions = {
   1: "Hạt điều vị rang muối nguyên bản Nga Biên – đặc sản Đồng Nai. Quy cách tính giá theo kg; giá và mức sao theo danh sách chủ shop cung cấp. Phù hợp dùng hằng ngày hoặc làm quà.",
   2: "Bột cacao nguyên chất Trọng Đức, sản phẩm từ vùng Định Quán, Đồng Nai. Thích hợp pha đồ uống và chế biến món ăn; vui lòng xác nhận khối lượng hộp và hướng dẫn bảo quản với điểm bán.",
   3: "Trà sen Nhơn Trạch – đặc sản Đồng Nai mang hương vị trà sen truyền thống. Giá tính theo hộp; vui lòng liên hệ điểm bán để xác nhận quy cách đóng gói và hướng dẫn pha.",
-  4: "Mật ong hoa tràm / hoa cao su Đồng Nai. Giá tính theo lít; nguồn sản phẩm và quy cách cần được xác nhận trực tiếp với điểm bán trước khi đặt hàng."
+  4: "Mật ong hoa tràm / hoa cao su Đồng Nai. Giá tính theo lít; nguồn sản phẩm và quy cách cần được xác nhận trực tiếp với điểm bán trước khi đặt hàng.",
+  5: "Bưởi đường lá cam Tân Triều, đặc sản vùng Tân Triều, Vĩnh Cửu, Đồng Nai. Giá hiển thị là mức tham khảo theo kg; giá thực tế có thể thay đổi theo mùa vụ. Vui lòng xác nhận giá, độ chín và quy cách với HTX Nông nghiệp Dịch vụ Tân Triều trước khi đặt."
 };
 
 function formatPrice(price) {
@@ -170,6 +172,8 @@ function renderProducts() {
 
   const start = (currentPage - 1) * pageSize;
   const paged = found.slice(start, start + pageSize);
+  grid.dataset.lastRowThree = String(paged.length % 3);
+  grid.dataset.lastRowTwo = String(paged.length % 2);
 
   grid.innerHTML = paged.map((product) => {
     const areaText = productAreas[product.id] || translateApp("product.province");
