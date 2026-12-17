@@ -1,14 +1,20 @@
 const products = window.ocopProducts;
 const grid = document.getElementById("productGrid");
 const searchInput = document.getElementById("searchInput");
+const searchAction = document.getElementById("searchAction");
 const emptyState = document.getElementById("emptyState");
+const paginationNav = document.getElementById("paginationNav");
 const cartCount = document.getElementById("cartCount");
 const cartBackdrop = document.getElementById("cartBackdrop");
 const cartItems = document.getElementById("cartItems");
 const cartEmpty = document.getElementById("cartEmpty");
 const toast = document.getElementById("toast");
 const productDetailBackdrop = document.getElementById("productDetailBackdrop");
+const backTopButton = document.getElementById("backTop");
 const translateApp = (key) => window.ocopLocale ? window.ocopLocale.t(key) : key;
+
+const pageSize = 6;
+let currentPage = 1;
 let activeCategory = "all";
 let activeRating = "all";
 let searchTerm = "";
@@ -19,6 +25,20 @@ const favorites = new Set();
 const ratingCategories = { five: 5, four: 4, three: 3 };
 let toastTimer;
 let activeDetailProduct = null;
+
+const productAreas = {
+  1: "Nga Biên · Đồng Nai",
+  2: "Định Quán · Đồng Nai",
+  3: "Nhơn Trạch · Đồng Nai",
+  4: "Đồng Nai"
+};
+
+const productDescriptions = {
+  1: "Hạt điều vị rang muối nguyên bản Nga Biên – đặc sản Đồng Nai. Quy cách tính giá theo kg; giá và mức sao theo danh sách chủ shop cung cấp. Phù hợp dùng hằng ngày hoặc làm quà.",
+  2: "Bột cacao nguyên chất Trọng Đức, sản phẩm từ vùng Định Quán, Đồng Nai. Thích hợp pha đồ uống và chế biến món ăn; vui lòng xác nhận khối lượng hộp và hướng dẫn bảo quản với điểm bán.",
+  3: "Trà sen Nhơn Trạch – đặc sản Đồng Nai mang hương vị trà sen truyền thống. Giá tính theo hộp; vui lòng liên hệ điểm bán để xác nhận quy cách đóng gói và hướng dẫn pha.",
+  4: "Mật ong hoa tràm / hoa cao su Đồng Nai. Giá tính theo lít; nguồn sản phẩm và quy cách cần được xác nhận trực tiếp với điểm bán trước khi đặt hàng."
+};
 
 function formatPrice(price) {
   return `${price.toLocaleString("vi-VN")} đ`;
@@ -107,42 +127,100 @@ window.ocopOpenCart = openCart;
 function visibleProducts() {
   return products
     .filter((product) => {
+      const area = productAreas[product.id] || "Đồng Nai";
       const matchesCategory = activeCategory === "all"
         || (ratingCategories[activeCategory] ? product.rating === ratingCategories[activeCategory] : product.category === activeCategory);
       const matchesRating = activeRating === "all" || product.rating === Number(activeRating);
-      const matchesSearch = `${product.name} Đồng Nai`.toLocaleLowerCase("vi").includes(searchTerm.toLocaleLowerCase("vi"));
+      const matchesSearch = `${product.name} ${area} Đồng Nai`.toLocaleLowerCase("vi").includes(searchTerm.toLocaleLowerCase("vi"));
       return matchesCategory && matchesRating && matchesSearch && product.price <= maxPrice;
     })
     .sort((a, b) => sortMode === "bestseller" ? a.bestseller - b.bestseller : ascendingPrice ? a.price - b.price : a.id - b.id);
 }
 
+function renderPagination(totalItems, totalPages) {
+  if (!paginationNav) return;
+  if (totalItems === 0) {
+    paginationNav.hidden = true;
+    return;
+  }
+  paginationNav.hidden = false;
+  const prevLabel = translateApp("shop.previous");
+  const nextLabel = translateApp("shop.next");
+
+  const pageButtons = [];
+  for (let page = 1; page <= totalPages; page += 1) {
+    const isCurrent = page === currentPage;
+    pageButtons.push(
+      `<button type="button" class="${isCurrent ? "current" : ""}" data-page="${page}" ${isCurrent ? 'aria-current="page"' : ""}>${page}</button>`
+    );
+  }
+
+  paginationNav.innerHTML = `
+    <button type="button" class="page-nav" data-page="${currentPage - 1}" ${currentPage <= 1 ? "disabled" : ""}>${prevLabel}</button>
+    <div class="pagination-pages">${pageButtons.join("")}</div>
+    <button type="button" class="page-nav" data-page="${currentPage + 1}" ${currentPage >= totalPages ? "disabled" : ""}>${nextLabel}</button>
+  `;
+}
+
 function renderProducts() {
   const found = visibleProducts();
-  grid.innerHTML = found.map((product) => `
+  const totalPages = Math.max(1, Math.ceil(found.length / pageSize));
+  if (currentPage > totalPages) currentPage = totalPages;
+  if (currentPage < 1) currentPage = 1;
+
+  const start = (currentPage - 1) * pageSize;
+  const paged = found.slice(start, start + pageSize);
+
+  grid.innerHTML = paged.map((product) => {
+    const areaText = productAreas[product.id] || translateApp("product.province");
+    return `
     <article class="product-card">
       <div class="product-image ${product.image}" role="img" aria-label="${product.name}">
-        <span class="rating-badge">${translateApp("product.rating").replace("{rating}", String(product.rating))}</span><div class="art" aria-hidden="true"></div>
+        <span class="rating-badge">${translateApp("product.rating").replace("{rating}", String(product.rating))}</span>
+        <div class="art" aria-hidden="true"></div>
       </div>
       <div class="product-info">
-        <div class="product-meta"><span class="province">${translateApp("product.province")}</span><span class="review">${translateApp("product.review")}</span></div>
+        <div class="product-meta">
+          <span class="province">📍 ${areaText}</span>
+          <span class="review">✓ OCOP ${product.rating}★</span>
+        </div>
         <h3>${product.name}</h3>
-        <div class="product-price"><span>${translateApp("product.price")}</span><b>${formatPrice(product.price)} / ${translateApp(`product.unit.${product.unit === "hộp" ? "box" : product.unit === "lít" ? "liter" : "kg"}`)}</b></div>
-        <button class="details-button" type="button" data-action="details" data-id="${product.id}">${translateApp("product.details")}</button>
-        <div class="product-actions">
-          <button class="buy" type="button" data-action="buy" data-id="${product.id}">${translateApp("product.buy")}</button>
-          <button class="add-cart" type="button" data-action="cart" data-id="${product.id}" aria-label="${translateApp("product.addCart")}">🛒</button>
-          <button class="favorite ${favorites.has(product.id) ? "saved" : ""}" type="button" data-action="favorite" data-id="${product.id}" aria-label="${translateApp("product.favorite")}">${favorites.has(product.id) ? "♥" : "♡"}</button>
+        <div class="product-price">
+          <span>${translateApp("product.price")}</span>
+          <b>${formatPrice(product.price)} / ${productUnit(product)}</b>
+        </div>
+        <div class="product-card-footer">
+          <button class="details-button" type="button" data-action="details" data-id="${product.id}">${translateApp("product.details")}</button>
+          <div class="product-actions">
+            <button class="buy" type="button" data-action="buy" data-id="${product.id}">${translateApp("product.buy")}</button>
+            <button class="add-cart" type="button" data-action="cart" data-id="${product.id}" aria-label="${translateApp("product.addCart")}">🛒</button>
+            <button class="favorite ${favorites.has(product.id) ? "saved" : ""}" type="button" data-action="favorite" data-id="${product.id}" aria-label="${translateApp("product.favorite")}">${favorites.has(product.id) ? "♥" : "♡"}</button>
+          </div>
         </div>
       </div>
-    </article>`).join("");
+    </article>`;
+  }).join("");
+
   emptyState.hidden = found.length > 0;
   grid.hidden = found.length === 0;
+  renderPagination(found.length, totalPages);
+}
+
+if (paginationNav) {
+  paginationNav.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-page]");
+    if (!button || button.disabled) return;
+    currentPage = Number(button.dataset.page);
+    renderProducts();
+    document.getElementById("products")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
 }
 
 document.getElementById("categoryFilters").addEventListener("click", (event) => {
   const button = event.target.closest("[data-category]");
   if (!button) return;
   activeCategory = button.dataset.category;
+  currentPage = 1;
   document.querySelectorAll(".category").forEach((item) => item.classList.toggle("active", item === button));
   renderProducts();
 });
@@ -150,6 +228,7 @@ document.getElementById("categoryFilters").addEventListener("click", (event) => 
 document.querySelectorAll(".rating-filter").forEach((button) => {
   button.addEventListener("click", () => {
     activeRating = button.dataset.rating;
+    currentPage = 1;
     document.querySelectorAll(".rating-filter").forEach((item) => item.classList.toggle("active", item === button));
     renderProducts();
   });
@@ -158,6 +237,7 @@ document.querySelectorAll(".rating-filter").forEach((button) => {
 document.querySelectorAll(".sort[data-sort]").forEach((button) => {
   button.addEventListener("click", () => {
     sortMode = button.dataset.sort;
+    currentPage = 1;
     document.querySelectorAll(".sort[data-sort]").forEach((item) => item.classList.toggle("active", item === button));
     renderProducts();
   });
@@ -165,13 +245,24 @@ document.querySelectorAll(".sort[data-sort]").forEach((button) => {
 
 searchInput.addEventListener("input", () => {
   searchTerm = searchInput.value.trim();
+  currentPage = 1;
   renderProducts();
 });
+
+if (searchAction) {
+  searchAction.addEventListener("click", () => {
+    searchTerm = searchInput.value.trim();
+    currentPage = 1;
+    renderProducts();
+    searchInput.focus();
+  });
+}
 
 document.querySelectorAll("[data-search]").forEach((button) => {
   button.addEventListener("click", () => {
     searchInput.value = button.dataset.search;
     searchTerm = button.dataset.search;
+    currentPage = 1;
     renderProducts();
     document.getElementById("products").scrollIntoView({ behavior: "smooth" });
   });
@@ -179,14 +270,24 @@ document.querySelectorAll("[data-search]").forEach((button) => {
 
 document.querySelectorAll("[data-max]").forEach((button) => {
   button.addEventListener("click", () => {
-    maxPrice = Number(button.dataset.max);
+    const chosenMax = Number(button.dataset.max);
+    const isSame = maxPrice === chosenMax && button.classList.contains("active");
+    document.querySelectorAll("[data-max]").forEach((btn) => btn.classList.remove("active"));
+    if (isSame) {
+      maxPrice = Infinity;
+    } else {
+      maxPrice = chosenMax;
+      document.querySelectorAll(`[data-max="${chosenMax}"]`).forEach((btn) => btn.classList.add("active"));
+      showToast(translateApp("product.budget").replace("{amount}", formatPrice(maxPrice)));
+    }
+    currentPage = 1;
     renderProducts();
-    showToast(translateApp("product.budget").replace("{amount}", formatPrice(maxPrice)));
   });
 });
 
 document.getElementById("priceSort").addEventListener("click", (event) => {
   ascendingPrice = !ascendingPrice;
+  currentPage = 1;
   event.currentTarget.textContent = translateApp(ascendingPrice ? "shop.priceAscending" : "shop.priceDescending");
   renderProducts();
 });
@@ -198,10 +299,12 @@ document.getElementById("resetFilters").addEventListener("click", () => {
   maxPrice = Infinity;
   sortMode = "popular";
   ascendingPrice = false;
+  currentPage = 1;
   searchInput.value = "";
   document.querySelectorAll(".category").forEach((item) => item.classList.toggle("active", item.dataset.category === "all"));
   document.querySelectorAll(".rating-filter").forEach((item) => item.classList.toggle("active", item.dataset.rating === "all"));
   document.querySelectorAll(".sort[data-sort]").forEach((item) => item.classList.toggle("active", item.dataset.sort === "popular"));
+  document.querySelectorAll("[data-max]").forEach((item) => item.classList.remove("active"));
   document.getElementById("priceSort").textContent = translateApp("shop.price");
   renderProducts();
 });
@@ -210,6 +313,7 @@ grid.addEventListener("click", (event) => {
   const button = event.target.closest("[data-action]");
   if (!button) return;
   const product = products.find((item) => item.id === Number(button.dataset.id));
+  if (!product) return;
   if (button.dataset.action === "details") {
     activeDetailProduct = product;
     const visual = document.getElementById("detailVisual");
@@ -231,13 +335,6 @@ grid.addEventListener("click", (event) => {
     showToast(translateApp(favorites.has(product.id) ? "product.favoriteAdded" : "product.favoriteRemoved"));
   }
 });
-
-const productDescriptions = {
-  1: "Hạt điều vị rang muối nguyên bản Nga Biên – đặc sản Đồng Nai. Quy cách tính giá theo kg; giá và mức sao theo danh sách chủ shop cung cấp. Phù hợp dùng hằng ngày hoặc làm quà.",
-  2: "Bột cacao nguyên chất Trọng Đức, sản phẩm từ vùng Định Quán, Đồng Nai. Thích hợp pha đồ uống và chế biến món ăn; vui lòng xác nhận khối lượng hộp và hướng dẫn bảo quản với điểm bán.",
-  3: "Trà sen Nhơn Trạch – đặc sản Đồng Nai mang hương vị trà sen truyền thống. Giá tính theo hộp; vui lòng liên hệ điểm bán để xác nhận quy cách đóng gói và hướng dẫn pha.",
-  4: "Mật ong hoa tràm / hoa cao su Đồng Nai. Giá tính theo lít; nguồn sản phẩm và quy cách cần được xác nhận trực tiếp với điểm bán trước khi đặt hàng."
-};
 
 function closeProductDetails() {
   productDetailBackdrop.hidden = true;
@@ -280,7 +377,24 @@ window.addEventListener("ocop:cartchange", renderCart);
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && !cartBackdrop.hidden) closeCart();
 });
-document.getElementById("backTop").addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+
+function updateBackTopVisibility() {
+  if (!backTopButton) return;
+  backTopButton.classList.toggle("visible", window.scrollY > 240);
+}
+
+if (backTopButton) {
+  backTopButton.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+  window.addEventListener("scroll", updateBackTopVisibility, { passive: true });
+  updateBackTopVisibility();
+}
+
+document.querySelectorAll('a[href="#chatOpen"]').forEach((link) => {
+  link.addEventListener("click", (event) => {
+    event.preventDefault();
+    document.getElementById("chatOpen")?.click();
+  });
+});
 
 window.addEventListener("ocop:languagechange", () => {
   document.getElementById("priceSort").textContent = translateApp(ascendingPrice ? "shop.priceAscending" : "shop.price");
