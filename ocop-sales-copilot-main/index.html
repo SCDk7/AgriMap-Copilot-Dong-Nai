@@ -108,10 +108,10 @@
 <script src="ai-scenarios.js?v=60333ab19438"></script>
 <script src="product-locations.js?v=d77bbbbe902b"></script>
 <script src="ai-request-analysis.js?v=1c706a4af39d"></script>
-<script src="chat-fallback.js?v=b32fc26ca976"></script>
+<script src="chat-fallback.js?v=60574c7e65d4"></script>
 <script src="client-image-match.js?v=cd2ffc124245"></script>
  <script src="chat-language.js?v=6239eb709716"></script>
- <link rel="stylesheet" href="assets/tailwind.css?v=fd015ecf5cba">
+ <link rel="stylesheet" href="assets/tailwind.css?v=2fb86b43b92f">
  <!-- Font Awesome Icons & Google Fonts -->
  <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css?v=1edb1725a9ea">
     <link rel="stylesheet" href="assets/vendor/fonts/jakarta.css?v=f30aeb7c7980">
@@ -263,7 +263,7 @@
         @media (min-width: 768px) {
             #catalog-layout-wrapper {
                 display: grid !important;
-                grid-template-columns: clamp(240px, 27vw, 290px) minmax(0, 1fr) !important;
+                grid-template-columns: 290px minmax(0, 1fr) !important;
                 gap: clamp(16px, 2vw, 32px) !important;
                 align-items: start !important;
             }
@@ -2815,7 +2815,7 @@
  <div class="intro-pillars intro-feature-grid"><button type="button" class="compact-feature-card" onclick="enterOcopMarket('all', () => openAllStoresModal())"><i class="fa-solid fa-map-location-dot" style="background:#e0f2fe;color:#0284c7;" aria-hidden="true"></i><span id="i18n-intro-pillar1" class="font-bold text-slate-900" style="color:#0F172A !important;font-weight:800 !important;">Điểm bán Đồng Nai</span></button><button type="button" class="compact-feature-card" onclick="enterOcopMarket('all', () => scrollToProducts())"><i class="fa-solid fa-seedling" style="background:#dcfce7;color:#16a34a;" aria-hidden="true"></i><span id="i18n-intro-pillar2" class="font-bold text-slate-900" style="color:#0F172A !important;font-weight:800 !important;">Đặc sản Đồng Nai</span></button><button type="button" class="compact-feature-card" onclick="enterOcopMarket('all', () => toggleAIChat(true))"><i class="fa-solid fa-robot" style="background:#e0e7ff;color:#4f46e5;" aria-hidden="true"></i><span id="i18n-intro-pillar3" class="font-bold text-slate-900" style="color:#0F172A !important;font-weight:800 !important;">Chatbot theo dữ liệu nội bộ</span></button></div>
  <!-- BANNER TỐI ƯU VẬN HÀNH & KÍCH HOẠT LIGHTWEIGHT MVP -->
  
- <!-- Bản đồ mini điểm bán Đồng Nai -->
+ <!-- Bản đồ tương tác Việt Nam với 63 tỉnh/thành phố trước năm 2025 -->
  <div class="intro-regions w-full max-w-4xl intro-map-console rounded-2xl p-3 sm:p-4 shadow-xl text-left space-y-3" style="background: #FFFFFF !important; border: 1.5px solid #7DD3FC !important; color: #0F172A !important;">
  <div class="intro-region-top">
  <div class="intro-region-heading flex flex-wrap items-center justify-between gap-2">
@@ -2866,7 +2866,7 @@
  </div>
  <!-- Bản đồ vector Việt Nam 63 tỉnh/thành trước sắp xếp 2025 -->
  <div class="relative w-full overflow-hidden rounded-xl border border-sky-200 bg-sky-50 shadow-inner">
- <div id="province-map" class="province-map" role="region" aria-label="Bản đồ mini các khu vực điểm bán OCOP Đồng Nai" style="width: 100%; height: clamp(230px, 36vh, 320px) !important; min-height: 220px !important; position: relative;">
+ <div id="province-map" class="province-map" role="region" aria-label="Bản đồ tương tác các tỉnh, thành phố Việt Nam (63 đơn vị hành chính trước năm 2025)" style="width: 100%; height: clamp(230px, 36vh, 320px) !important; min-height: 220px !important; position: relative;">
  <div class="province-map-empty" aria-hidden="true">Đang tải bản đồ Việt Nam…</div>
  <aside class="province-island-inset" aria-label="Bản đồ phụ vị trí quần đảo Hoàng Sa và Trường Sa">
    <strong>Vị trí biển đảo</strong>
@@ -5602,7 +5602,7 @@
 <script src="product-search.js?v=48ab84c2fb78"></script>
 <script src="data.js?v=68091d401a06"></script>
  <script src="data/dong-nai-ocop-certified.js?v=68abe0d14c15"></script>
- <script src="ocop-stores.js?v=796b236a18a3"></script>
+ <script src="ocop-stores.js?v=9a31f23afa01"></script>
  <script src="ai-business-knowledge.js?v=08196d7c741a"></script>
  <script src="assets/vendor/leaflet/leaflet.js?v=db49d009c841"></script>
  <script>
@@ -6899,7 +6899,7 @@
                 return;
             }
             certifiedResults?.classList.add('hidden');
-            document.getElementById('product-grid')?.style.removeProperty('display');
+            document.getElementById('product-grid')?.style?.removeProperty('display');
             let filtered = products;
             if (selectedProvince) {
                 const selectedProvinceName = normalizeProvinceName(selectedProvince.name);
@@ -7428,11 +7428,7 @@
                 ? productOrId
                 : products.find(item => String(item.id) === String(productOrId));
             if (!product || product.region !== 'Đồng Nai') return null;
-            const store = window.OcopStores?.REFERENCE_STORE_MAP?.[product.id];
-            const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase().trim();
-            const explicitlyApproved = store?.approved === true || store?.approvalStatus === 'approved' || store?.verificationStatus === 'approved';
-            if (!explicitlyApproved || normalize(store.productName) !== normalize(product.name) || normalize(store.region) !== normalize(product.region)) return null;
-            return store;
+            return window.OcopStores?.STORE_MAP?.[product.id] || null;
         }
         function revealProvinceProductsOnMobile() {
             if (!window.matchMedia('(max-width: 1023px)').matches) return;

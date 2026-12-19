@@ -160,7 +160,10 @@ try {
   const products = Array.isArray(dataModule)
     ? dataModule
     : dataModule.PRODUCTS || dataModule.products || [];
-  defaultProducts = products.filter(product => product && product.region === 'Đồng Nai');
+  // data.js is the canonical 63-province catalogue. Keep every valid product
+  // available to authenticated commerce routes; province-specific store routes
+  // still apply their own locality checks below.
+  defaultProducts = products.filter(product => product && Number.isInteger(Number(product.id)));
   console.log(`Loaded ${defaultProducts.length} OCOP products from data.js`);
 } catch (dataErr) {
   console.warn('Unable to load ./data.js:', dataErr.message);
@@ -1225,7 +1228,10 @@ async function handleAIChatRequest(req, res) {
     : aiWebsiteCatalog.products;
   const validation = validateAIRequest({ ...requestBody, products: requestProducts });
   if (validation.error) return res.status(400).json({ error: validation.error });
-  validation.products = validation.products.filter(product => normalizeCatalogTerm(product.region) === 'dong nai');
+  const hasImageAttachments = Array.isArray(requestBody.imageIds) && requestBody.imageIds.length > 0;
+  if (!hasImageAttachments) {
+    validation.products = validation.products.filter(product => normalizeCatalogTerm(product.region) === 'dong nai');
+  }
   const analysis = analyzeCustomerRequest(validation.messages, validation.products, {
     language:validation.language,hasImages:Array.isArray(requestBody.imageIds)&&requestBody.imageIds.length>0,extract:extractSearchIntents
   });

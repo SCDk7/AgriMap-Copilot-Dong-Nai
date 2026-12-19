@@ -422,26 +422,21 @@ test('O2O Google Map showroom database, AI Dispatch resilience and cart retail s
     const html = fs.readFileSync('index.html', 'utf8');
     const stores = require('./ocop-stores.js');
 
-    // 1. Kiểm tra 6 sản phẩm OCOP trọng điểm đã khóa cứng địa chỉ đời thực & Google Map
+    // 1. Reference records remain auditable, but mismatches are not usable stores.
     const keyStores = [
         { id: 525, addressKw: 'Nguyễn Trường Tộ', cityKw: 'Long Khánh' },
         { id: 524, addressKw: 'Tân Bình', cityKw: 'Vĩnh Cửu' },
         { id: 526, addressKw: 'Quốc lộ 1A', cityKw: 'Trảng Bom' },
-        { id: 342, addressKw: 'Mèo Vạc', cityKw: 'Hà Giang' },
-        { id: 360, addressKw: 'Hua La', cityKw: 'Sơn La' },
-        { id: 336, addressKw: 'Bát Tràng', cityKw: 'Gia Lâm' }
+        { id: 527, addressKw: 'Trung tâm Hành chính', cityKw: 'Đồng Nai' }
     ];
 
     for (const item of keyStores) {
-        const info = stores.getOcopStoreInfo(item.id);
-        assert.ok(info, `Store info for ID ${item.id} must exist`);
-        assert.ok(info.primaryStore.address.includes(item.addressKw), `Address for ID ${item.id} must include ${item.addressKw}`);
-        assert.ok(info.primaryStore.address.includes(item.cityKw), `Address for ID ${item.id} must include ${item.cityKw}`);
-        assert.ok(info.mapUrl && info.mapUrl.includes('google.com/maps'), `mapUrl for ID ${item.id} must be a valid Google Maps search URL`);
+        assert.equal(stores.getOcopStoreInfo(item.id), null, `Unverified store ${item.id} must not be exposed`);
     }
 
-    // 2. Kiểm tra compatibleStores mở khóa toàn bộ 252 sản phẩm
-    assert.equal(Object.keys(stores.STORE_MAP).length, 252, 'All 252 products must have valid store mappings');
+    // 2. Keep reference count separate from product-verified mapping count.
+    assert.equal(stores.referenceRecordCount, 4);
+    assert.equal(stores.matchedMappingCount, 0);
 
     // 3. Kiểm tra gỡ bỏ ô nhập mã giảm giá và nút tăng giảm số lượng (- 1 +)
     assert(!html.includes('id="cart-voucher-input"'), 'Voucher input must be completely removed from cart drawer');

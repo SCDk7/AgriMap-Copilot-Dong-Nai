@@ -17,15 +17,16 @@
         return profile.completeReply({message,text_response:message,productIds:[],suggested_products:[],combos:[],dynamic_chips:[],imageMatchStatus:'unknown',understandingStatus:'needs_clarification',handoffAdmin:Boolean(analysis.intent.isComplaint||analysis.intent.isCSKH),localFallback:true,aiProvider:'local_catalog',requestAnalysis:{...analysis.summary,needsClarification:true},integrations:{gemini:false,openai:false,claude:false,wikipedia:false}},language);
     }
     function catalogReply(query,products,language='vi',history=[]){
-        products=onlyDongNaiProducts(products);
+        const catalogueProducts=Array.isArray(products)?products.slice():[];
+        products=onlyDongNaiProducts(catalogueProducts);
         const questionGuide=typeof module==='object'&&module.exports?require('./customer-question-guide'):root.OCOPCustomerQuestionGuide;
         const generalCompliance=!questionGuide?.findProduct(query,products)&&questionGuide?.answerGeneralCompliance(query,language);
         if(generalCompliance)return profile.completeReply({...generalCompliance,localFallback:true,aiProvider:'local_catalog'},language);
         const analysis=analyzer.analyzeCustomerRequest([...history,{role:'user',text:query}],products,{language});
-        const reply=catalogReplyAfterAnalysis(query,products,language,history,analysis);
+        const reply=catalogReplyAfterAnalysis(query,products,language,history,analysis,catalogueProducts);
         return profile.completeReply({...reply,requestAnalysis:{...analysis.summary,needsClarification:Boolean(analysis.summary.needsClarification||reply.understandingStatus==='needs_clarification')}},language);
     }
-    function catalogReplyAfterAnalysis(query,products,language,history,analysis){
+    function catalogReplyAfterAnalysis(query,products,language,history,analysis,catalogueProducts){
         const intent=analysis.intent;
         const storeDirectoryReply=()=>({message:language==='en'?'I can only provide approved Đồng Nai store-directory information. There are currently no approved store entries to share.':'Dạ, trợ lý chỉ dùng danh bạ điểm bán Đồng Nai đã được duyệt. Hiện chưa có điểm bán được duyệt để cung cấp.',productIds:[],suggested_products:[],combos:[],dynamic_chips:[],localFallback:true,aiProvider:'local_catalog'});
         const normQ=query.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase();
@@ -42,7 +43,7 @@
             return {message,text_response:message,productIds:[],suggested_products:[],combos:[],dynamic_chips:[],handoffAdmin:true,localFallback:true,aiProvider:'local_catalog',integrations:{gemini:false,openai:false,claude:false,wikipedia:false}};
         }
         const codeFacts=typeof module==='object'&&module.exports?require('./catalog-facts'):root.OCOPCatalogFacts;
-        if(codeFacts?.isProductCodeQuestion(query))return {...codeFacts.answer(query,products,language,history),localFallback:true,aiProvider:'local_catalog'};
+        if(codeFacts?.isProductCodeQuestion(query))return {...codeFacts.answer(query,catalogueProducts,language,history),localFallback:true,aiProvider:'local_catalog'};
         const questionGuide=typeof module==='object'&&module.exports?require('./customer-question-guide'):root.OCOPCustomerQuestionGuide;
         const guidedReply=questionGuide?.answer(query,products,language,history);
         if(guidedReply)return {...guidedReply,localFallback:true,aiProvider:'local_catalog'};

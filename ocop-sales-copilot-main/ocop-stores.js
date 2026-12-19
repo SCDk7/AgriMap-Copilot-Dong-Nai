@@ -7451,23 +7451,35 @@
 
   function isStoreDirectMatch(product, store) {
     if (!store || !product) return false;
-    const pRegNorm = normalizeStoreString(product.region);
-    const sRegNorm = normalizeStoreString(store.region);
-    if (pRegNorm !== sRegNorm && !sRegNorm.includes(pRegNorm) && !pRegNorm.includes(sRegNorm)) {
-      return false;
-    }
-    const pName = product.name || '';
-    const sText = (store.productName || '') + ' ' + (store.producerName || '') + ' ' + (store.primaryStore ? store.primaryStore.name : '');
-    const pNorm = normalizeStoreString(pName);
-    const sNorm = normalizeStoreString(sText);
-    const words = pNorm.split(' ').filter(w => w.length >= 2 && !stopWords.has(w));
-    if (words.length === 0) return false;
-    const matchedWords = words.filter(w => sNorm.includes(w));
-    const matchRatio = matchedWords.length / words.length;
-    return (matchedWords.length >= 2 && matchRatio >= 0.4) || matchRatio >= 0.6;
+    const isApproved = store.approved === true || store.approvalStatus === 'approved' || store.verificationStatus === 'approved';
+    return Boolean(
+      product.id != null && store.id != null && String(product.id) === String(store.id) &&
+      normalizeStoreString(product.region) === normalizeStoreString(store.region) &&
+      normalizeStoreString(product.name) === normalizeStoreString(store.productName) &&
+      isApproved
+    );
+  }
+
+  const FLAGSHIP_IDS = new Set([524, 525, 526, 336, 337, 338, 342, 360]);
+  const catalogProducts = Array.isArray(shopProducts) ? shopProducts : [];
+
+  function getCatalogProduct(productOrId) {
+    const id = typeof productOrId === 'object' ? productOrId?.id : productOrId;
+    return catalogProducts.find(item => String(item.id) === String(id)) || null;
+  }
+
+  function getApprovedStoreForProduct(productOrId) {
+    const product = getCatalogProduct(productOrId);
+    if (!product) return null;
+    const reference = OCOP_STORE_MAP[product.id];
+    if (!isStoreDirectMatch(product, reference)) return null;
+    return { ...reference };
   }
 
   function resolveAccurateStoreForProduct(productOrId) {
+    return getApprovedStoreForProduct(productOrId);
+    /* Legacy generated-store implementation intentionally unreachable: unverified
+       products must never receive a synthetic approved store record. */
     if (!productOrId) return null;
     let p = typeof productOrId === 'object' ? productOrId : null;
     if (!p) {
@@ -7554,26 +7566,15 @@
   const accurateStoreMap = {};
   if (Array.isArray(shopProducts)) {
     shopProducts.forEach(p => {
-      accurateStoreMap[p.id] = resolveAccurateStoreForProduct(p);
+      const store = getApprovedStoreForProduct(p);
+      if (store) accurateStoreMap[p.id] = store;
     });
   }
-  const approvedStoreMap = Object.fromEntries(Object.entries(accurateStoreMap).filter(([, store]) =>
-    store?.region === 'Đồng Nai' &&
-    (store.approved === true || store.approvalStatus === 'approved' || store.verificationStatus === 'approved')
-  ));
+  const approvedStoreMap = { ...accurateStoreMap };
   const dongNaiReferenceMap = Object.fromEntries(Object.entries(OCOP_STORE_MAP).filter(([, store]) => store.region === 'Đồng Nai'));
 
   function getOcopStoreInfo(productOrId) {
-    if (!productOrId) return null;
-    const product = typeof productOrId === 'object'
-      ? productOrId
-      : shopProducts.find(item => String(item.id) === String(productOrId));
-    if (!product || product.region !== 'Đồng Nai') return null;
-    const reference = OCOP_STORE_MAP[product.id];
-    const explicitlyApproved = reference?.approved === true || reference?.approvalStatus === 'approved' || reference?.verificationStatus === 'approved';
-    const normalize = value => normalizeStoreString(value);
-    if (!explicitlyApproved || normalize(reference.productName) !== normalize(product.name) || normalize(reference.region) !== normalize(product.region)) return null;
-    return reference;
+    return getApprovedStoreForProduct(productOrId);
   }
 
   function getStoresByProvince(provinceName) {
@@ -7628,7 +7629,14 @@
   return {
     STORE_MAP: approvedStoreMap,
     REFERENCE_STORE_MAP: dongNaiReferenceMap,
-    verificationStatus: Object.keys(approvedStoreMap).length ? 'approved_internal_entries' : 'no_approved_entries',
+    referenceRecordCount: Object.keys(dongNaiReferenceMap).length,
+    approvedReferenceCount: Object.values(dongNaiReferenceMap).filter(store =>
+      store.approved === true || store.approvalStatus === 'approved' || store.verificationStatus === 'approved').length,
+    matchedMappingCount: Object.keys(approvedStoreMap).length,
+    verificationStatus: Object.keys(approvedStoreMap).length ? 'approved_internal_entries' : 'no_verified_product_mappings',
+    FLAGSHIP_IDS: Array.from(FLAGSHIP_IDS),
+    isStoreReferenceMatch: isStoreDirectMatch,
+    getApprovedStoreForProduct: getApprovedStoreForProduct,
     getOcopStoreInfo: getOcopStoreInfo,
     resolveAccurateStoreForProduct: getOcopStoreInfo,
     getStoresByProvince: getStoresByProvince,

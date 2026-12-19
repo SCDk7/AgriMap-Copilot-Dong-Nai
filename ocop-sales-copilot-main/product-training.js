@@ -84,7 +84,10 @@ function answerTrainingQuery(query,products,language='vi',history=[]) {
     const normalized=normalize(text);
     const matches=known.map(product=>{
       const profile=profileForProduct(product),aliases=[profile.name,...(profile.aliases||[])];
-      return {product,score:Math.max(0,...aliases.filter(alias=>normalized.includes(normalize(alias))).map(alias=>normalize(alias).length))};
+      const exact=Math.max(0,...aliases.filter(alias=>normalized.includes(normalize(alias))).map(alias=>normalize(alias).length));
+      const queryWords=new Set(normalized.split(/\s+/).filter(word=>word.length>2));
+      const overlap=Math.max(0,...aliases.map(alias=>normalize(alias).split(/\s+/).filter(word=>word.length>2&&queryWords.has(word)).length));
+      return {product,score:exact || (overlap >= 2 ? overlap : 0)};
     }).filter(row=>row.score>0).sort((a,b)=>b.score-a.score);
     return matches.length&&(matches.length===1||matches[0].score>matches[1].score)?matches[0].product:null;
   }

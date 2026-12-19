@@ -3,19 +3,29 @@ const fs=require('node:fs'),path=require('node:path');
 const content=require('../site-content');
 const root=path.resolve(__dirname,'..');
 function write(file,value){const target=path.join(root,file);fs.mkdirSync(path.dirname(target),{recursive:true});if(!fs.existsSync(target)||fs.readFileSync(target,'utf8')!==value)fs.writeFileSync(target,value);}
+function normalizedPage(value){return value.replace(/\?v=[a-f0-9]{12}/g,'?v=__ASSET_HASH__');}
 function build(){
+ const changedRoutes=new Set();
  const products=require('../data').PRODUCTS;
  const homeMarkdown=content.markdown('/',products);
+ const previousHomeMarkdown=fs.existsSync(path.join(root,'index.md'))?fs.readFileSync(path.join(root,'index.md'),'utf8'):null;
  write('index.md',homeMarkdown);
+ if(previousHomeMarkdown!==null&&previousHomeMarkdown!==homeMarkdown)changedRoutes.add('/');
  for(const route of Object.keys(content.pages).filter(route=>route!=='/')){
-  write(route.slice(1)+'/index.html',content.html(route,products));
-  write(route.slice(1)+'.md',content.markdown(route,products));
+  const htmlFile=route.slice(1)+'/index.html',markdownFile=route.slice(1)+'.md';
+  const pageHtml=content.html(route,products),pageMarkdown=content.markdown(route,products);
+  const previousHtml=fs.existsSync(path.join(root,htmlFile))?fs.readFileSync(path.join(root,htmlFile),'utf8'):null;
+  const previousMarkdown=fs.existsSync(path.join(root,markdownFile))?fs.readFileSync(path.join(root,markdownFile),'utf8'):null;
+  write(htmlFile,pageHtml);
+  write(markdownFile,pageMarkdown);
+  if((previousHtml!==null&&previousHtml!==pageHtml)||(previousMarkdown!==null&&previousMarkdown!==pageMarkdown))changedRoutes.add(route);
  }
  write('llms.txt',content.llms());
  write('robots.txt',`User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin\nDisallow: /kpi-site/\nDisallow: /cart\nDisallow: /gio-hang\nDisallow: /draft-order.html\nSitemap: ${content.absolute('/sitemap.xml')}\n`);
  const fallback=`<noscript id="public-no-js-overview"><style>#ocop-intro-overlay{position:relative!important;inset:auto!important;min-height:100vh;overflow:visible!important}#intro-bg-parallax-layer,#ocop-intro-overlay button,#intro-map-panel{display:none!important}.no-js-overview{text-align:left;max-width:76ch;margin:24px auto;padding:24px;background:#fff;border:1px solid #bae6fd;border-radius:18px;color:#17354e;line-height:1.7}.no-js-overview h2{font-size:20px;margin:0 0 12px}.no-js-overview p{margin:0 0 14px}.no-js-overview a{color:#236b9e;text-decoration:underline}.no-js-overview ul{list-style:disc;padding-left:20px}</style><section class="no-js-overview" aria-label="Danh mục không cần JavaScript"><h2>Khám phá đặc sản khi không bật JavaScript</h2>${content.pages['/'].sections.map(([,text])=>'<p>'+content.escapeHtml(text)+'</p>').join('')}<p><a href="catalog/">Đọc toàn bộ danh mục sản phẩm</a> · <a href="about/">Giới thiệu</a> · <a href="contact/">Liên hệ</a> · <a href="privacy/">Quyền riêng tư</a></p><ul>${products.slice(0,6).map(p=>`<li>${content.escapeHtml(p.name)} — ${content.escapeHtml(p.region)}, mã ${content.escapeHtml(p.productCode)}</li>`).join('')}</ul></section></noscript>`;
  for(const file of ['index.html','index_2.html']){
-  let html=fs.readFileSync(path.join(root,file),'utf8');
+  const previousHtml=fs.readFileSync(path.join(root,file),'utf8');
+  let html=previousHtml;
   const meta='<!-- PUBLIC DISCOVERY START -->\n'+content.metadata('/')+'\n<!-- PUBLIC DISCOVERY END -->';
   html=/<!-- PUBLIC DISCOVERY START -->[\s\S]*?<!-- PUBLIC DISCOVERY END -->/.test(html)?html.replace(/<!-- PUBLIC DISCOVERY START -->[\s\S]*?<!-- PUBLIC DISCOVERY END -->/,()=>meta):html.replace(/<title>[\s\S]*?<\/title>/,()=>meta);
   html=html.replace(/<h2([^>]*class="[^"]*intro-hero-title[^"]*"[^>]*)>([\s\S]*?)<\/h2>/,(_all,attrs,body)=>`<h1${attrs}>${body}</h1>`);
@@ -27,10 +37,13 @@ function build(){
   if(!html.includes('data-public-info-links'))html=html.replace('<a href="privacy/" class="hover:text-sky-700 font-medium"', '<span data-public-info-links><a href="about/" class="hover:text-sky-700 font-medium">Giới thiệu</a> · <a href="contact/" class="hover:text-sky-700 font-medium">Liên hệ</a></span>\n                    <a href="privacy/" class="hover:text-sky-700 font-medium"');
   html=html.replace(/<div class="flex items-center space-x-4">(\s*<a href="terms\/")/,'<div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">$1');
   write(file,html);
+  if(normalizedPage(previousHtml)!==normalizedPage(html))changedRoutes.add('/');
  }
- // lastmod reflects the content file's actual modification time, not a fabricated daily date.
+ // Preserve the previous lastmod when the generated public content is unchanged.
  const entries=Object.keys(content.pages).map(route=>({route,file:route==='/'?'index.html':route.slice(1)+'/index.html'}));
- write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+entries.map(({route,file})=>`  <url><loc>${content.escapeHtml(content.absolute(route))}</loc><lastmod>${fs.statSync(path.join(root,file)).mtime.toISOString()}</lastmod></url>`).join('\n')+'\n</urlset>\n');
+ const previousSitemap=fs.existsSync(path.join(root,'sitemap.xml'))?fs.readFileSync(path.join(root,'sitemap.xml'),'utf8'):'';
+ const previousLastmods=new Map([...previousSitemap.matchAll(/<loc>(.*?)<\/loc><lastmod>(.*?)<\/lastmod>/g)].map(match=>[match[1],match[2]]));
+ write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+entries.map(({route,file})=>{const loc=content.escapeHtml(content.absolute(route));const lastmod=changedRoutes.has(route)||!previousLastmods.has(loc)?new Date().toISOString():previousLastmods.get(loc);return `  <url><loc>${loc}</loc><lastmod>${lastmod}</lastmod></url>`;}).join('\n')+'\n</urlset>\n');
  return entries.length;
 }
 async function socialCard(){

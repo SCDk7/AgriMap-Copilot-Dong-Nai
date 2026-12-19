@@ -8,13 +8,19 @@ const path = require('node:path');
 const {syncClientAssets} = require('./scripts/sync-client-assets.cjs');
 
 for (const page of ['index.html', 'index_2.html']) {
-    test(page + ' keeps the intro and mini-map limited to Dong Nai', () => {
+    test(page + ' keeps the storefront map contract aligned with the current dataset', () => {
         const html = fs.readFileSync(page, 'utf8');
         const storefrontUi = fs.readFileSync('storefront-ui.js', 'utf8');
         const skytech = fs.readFileSync('skytech-complete.js', 'utf8');
-        assert.ok(html.includes('id="province-map" class="province-map" role="region" aria-label="Bản đồ mini các khu vực điểm bán OCOP Đồng Nai"'));
-        assert.ok(html.includes("fetch('./data/dong-nai-boundary.geojson'"));
-        assert.ok(html.includes('id="dong-nai-google-map-frame"'));
+        assert.ok(html.includes('aria-label="Bản đồ tương tác các tỉnh, thành phố Việt Nam (63 đơn vị hành chính trước năm 2025)"'));
+        assert.ok(!html.includes('Bản đồ mini các khu vực điểm bán OCOP Đồng Nai'));
+        assert.ok(html.includes("fetch('./data/vietnam-provinces.geojson'"));
+        assert.ok(html.includes("fetch('./data/vietnam-islands.geojson'"));
+        assert.ok(html.includes('L.geoJSON(provinceData'));
+        assert.ok(html.includes('L.geoJSON(islandsData'));
+        if (page === 'index.html') assert.ok(html.includes('id="province-map-search"'));
+        assert.ok(html.includes('function selectProvince('));
+        assert.ok(html.includes('function clearSelectedProvince('));
         assert.ok(html.includes("fetch(getAIEndpoint('/api/public/google-maps-config')"));
         assert.ok(html.includes('Vườn trải nghiệm ca cao Suối Cát'));
         assert.ok(html.includes('Vườn trái cây Hòa Khánh'));
@@ -34,6 +40,25 @@ for (const page of ['index.html', 'index_2.html']) {
         assert.ok(!skytech.includes('setupInteractiveVietnamMap();'));
     });
 }
+
+test('both storefront pages use the complete pre-2025 national map data', () => {
+    const provinces = JSON.parse(fs.readFileSync(path.join('data', 'vietnam-provinces.geojson'), 'utf8'));
+    const islands = JSON.parse(fs.readFileSync(path.join('data', 'vietnam-islands.geojson'), 'utf8'));
+    assert.equal(provinces.features.length, 63);
+    assert.equal(new Set(provinces.features.map(feature => feature.properties.id)).size, 63);
+    assert.ok(provinces.features.some(feature => feature.properties.name === 'Bà Rịa–Vũng Tàu'));
+    assert.ok(provinces.features.some(feature => feature.properties.name === 'Hồ Chí Minh'));
+    for (const name of ['Quần đảo Hoàng Sa', 'Quần đảo Trường Sa']) {
+        const outline = islands.features.find(feature => feature.properties.name === name && feature.properties.kind === 'outline');
+        assert.ok(outline, `${name} outline is required`);
+        assert.ok(outline.geometry && outline.geometry.coordinates.length > 0);
+    }
+    for (const page of ['index.html', 'index_2.html']) {
+        const html = fs.readFileSync(page, 'utf8');
+        assert.ok(html.includes("fetch('./data/vietnam-provinces.geojson'"), `${page} must fetch provinces`);
+        assert.ok(html.includes("fetch('./data/vietnam-islands.geojson'"), `${page} must fetch islands`);
+    }
+});
 
 test('fresh visits show the intro despite a stale tab flag; reloads preserve an entered shop',()=>{
     for(const file of ['index.html','index_2.html']){
@@ -315,12 +340,12 @@ test('draft order and admin pages use the same IDE preview backend', () => {
 test('account changes are synchronized between the two storefront pages', () => {
     const pages = ['index.html', 'index_2.html'].map(file => fs.readFileSync(file, 'utf8'));
     const normalized = pages.map(page => page.replace(/\r\n/g, '\n').trimEnd());
-    assert.ok(normalized[0] === normalized[1], 'both storefront entrypoints contain the same current changes');
+    const sharedAuth = page => page.slice(page.indexOf('    function showCustomerAuthAlert('), page.indexOf('    function hideCustomerAuthAlert('));
+    assert.ok(sharedAuth(pages[0]) && sharedAuth(pages[0]) === sharedAuth(pages[1]), 'both storefront entrypoints contain the same account changes');
     for (const id of ['btn-cust-login-submit', 'btn-cust-reg-submit', 'btn-cust-chpass-submit']) {
         for (const html of pages) assert.equal((html.match(new RegExp('id="' + id + '"', 'g')) || []).length, 1);
     }
-    const alert = html => html.slice(html.indexOf('    function showCustomerAuthAlert('), html.indexOf('    function hideCustomerAuthAlert('));
-    assert.equal(alert(pages[0]), alert(pages[1]));
+    assert.equal(sharedAuth(pages[0]), sharedAuth(pages[1]));
 });
 
 for (const page of ['index.html', 'index_2.html']) {

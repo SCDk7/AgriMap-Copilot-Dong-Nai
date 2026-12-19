@@ -1,6 +1,7 @@
 'use strict';
 const shopping = require('./ai-shopping');
 const {resolveProductConsultation} = require('./product-consultant');
+const {answerTrainingQuery} = require('./product-training');
 const {regionalAdviceMessage} = require('./product-locations');
 function isWikipediaURL(value) {
   try {
@@ -23,6 +24,10 @@ function composeDataReply(products, intent, language, wikiSources = [], intentPr
     intent.isCombo = false;
     intent.isGift = false;
   }
+  const trainingQuery = intent.knowledgeQuery || intent.rawText || intent.categoryOrKeyword || '';
+  const trainedReply = intent.isUsage || intent.knowledgeQuery || (!intent.isGift && intent.categoryOrKeyword)
+    ? answerTrainingQuery(trainingQuery, products, language)
+    : null;
   let reply;
   if (intent.requiredClarification) reply = {message:intent.requiredClarification, productIds:[], understandingStatus:'needs_clarification'};
   else if (intent.verifiedReviewMessage) reply = {message:intent.verifiedReviewMessage, productIds:intent.verifiedReviewProductIds || []};
@@ -40,6 +45,7 @@ function composeDataReply(products, intent, language, wikiSources = [], intentPr
     productIds: []
   };
   else if (intent.hasVerifiedCombo) reply = shopping.replyOptions(intent.comboPlans || [],intent,language);
+  else if (trainedReply) reply = trainedReply;
   else if (!intent.pricePreference && !intent.isCombo && !intent.isGift && resolveProductConsultation(intent.knowledgeQuery || intent.rawText || '', products, language)) reply = resolveProductConsultation(intent.knowledgeQuery || intent.rawText || '', products, language);
   else if (intent.isOcopKnowledge || intent.isUsage) {
     const selected = intent.isUsage && products.length<=3 ? products : [];
@@ -55,6 +61,9 @@ function composeDataReply(products, intent, language, wikiSources = [], intentPr
   const regionalAdvice = !intent.requiredClarification && !intent.verifiedReviewMessage && !intent.isCombo && !intent.isGift
     ? regionalAdviceMessage((reply.productIds||[]).map(id=>products.find(product=>product.id===id)).filter(Boolean),intent,language) : null;
   if (regionalAdvice) reply.message=regionalAdvice;
+  if (intent.isGift && reply.productIds?.length && !/ngân sách|budget/i.test(reply.message)) {
+    reply.message += en ? '\nWhat gift budget should I use to refine these options?' : '\nAnh/chị dự định ngân sách bao nhiêu để em tư vấn sát hơn ạ?';
+  }
 
   const hasUsefulContext = intent.isOcopKnowledge || intent.isUsage || (reply.productIds || []).length > 0;
   const sources = hasUsefulContext && !intent.requiredClarification && !intent.verifiedReviewMessage && !intent.isComplaint && !intent.isCSKH && !intent.isShipping && !intent.isOrderGuide

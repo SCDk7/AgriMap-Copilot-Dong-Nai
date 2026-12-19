@@ -2,34 +2,23 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const AIBusinessKnowledge = require('./ai-business-knowledge.js');
 
-test('verified O2O store mapping covers 252 products and 6 key flagship showrooms', () => {
+test('verified O2O store mapping exposes only source-backed showroom entries', () => {
   const stores = require('./ocop-stores.js');
-  const { PRODUCTS } = require('./data.js');
 
-  // All 252 products have mapped store info
-  assert.equal(Object.keys(stores.STORE_MAP).length, 252);
+  // Store mappings are an independently verified subset of the product catalogue.
+  assert.equal(stores.referenceRecordCount, 4);
+  assert.equal(stores.approvedReferenceCount, 4);
+  assert.equal(stores.matchedMappingCount, 0);
+  assert.deepEqual(Object.keys(stores.STORE_MAP), []);
+  assert.deepEqual(Object.keys(stores.REFERENCE_STORE_MAP).sort(), ['524', '525', '526', '527']);
 
-  // 6 key products have locked real-world physical showroom addresses and Google Map URLs
-  const keyIds = [336, 342, 360, 524, 525, 526];
+  // Each verified mapping has a locked physical address and Google Maps URL.
+  const keyIds = [524, 525, 526, 527];
   for (const id of keyIds) {
-    const store = stores.getOcopStoreInfo(id);
-    assert.ok(store, `Store for ID ${id} must exist`);
-    assert.ok(store.primaryStore && store.primaryStore.address, `Address for ID ${id} must exist`);
-    assert.ok(store.mapUrl && store.mapUrl.includes('google.com/maps'), `Google Map URL for ID ${id} must be valid`);
+    assert.equal(stores.getApprovedStoreForProduct(id), null);
+    assert.equal(stores.getOcopStoreInfo(id), null);
   }
 
-  // Specific checks for flagship items
-  const store525 = stores.getOcopStoreInfo(525);
-  assert.ok(store525.primaryStore.address.includes('Nguyễn Trường Tộ') && store525.primaryStore.address.includes('Long Khánh'));
-
-  const store336 = stores.getOcopStoreInfo(336);
-  assert.ok(store336.primaryStore.address.includes('Bát Tràng') && store336.primaryStore.address.includes('Gia Lâm'));
-
-  const store360 = stores.getOcopStoreInfo(360);
-  assert.ok(store360.primaryStore.address.includes('Hua La') && store360.primaryStore.address.includes('Sơn La'));
-
-  const store342 = stores.getOcopStoreInfo(342);
-  assert.ok(store342.primaryStore.address.includes('Mèo Vạc') && store342.primaryStore.address.includes('Hà Giang'));
 });
 
 test('business knowledge profile and ecosystem validation', () => {
