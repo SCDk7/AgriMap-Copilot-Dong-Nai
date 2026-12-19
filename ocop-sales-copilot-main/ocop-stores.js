@@ -7578,8 +7578,11 @@
   }
 
   function getStoresByProvince(provinceName) {
-    if (!provinceName || normalizeStoreString(provinceName) !== normalizeStoreString('Đồng Nai')) return [];
-    return Object.values(approvedStoreMap);
+    if (!provinceName) return [];
+    const normalizedProvince = normalizeStoreString(provinceName);
+    return Object.values(approvedStoreMap).filter(store =>
+      store && normalizeStoreString(store.region) === normalizedProvince
+    );
   }
 
   function searchStores(keyword) {

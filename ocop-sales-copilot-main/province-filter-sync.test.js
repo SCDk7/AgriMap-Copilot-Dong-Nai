@@ -77,6 +77,22 @@ test('Province selection logic resolves exact province products without macro re
     assert.deepEqual(provProducts.map(p => p.id), PRODUCTS.filter(p => p.region === 'Đồng Nai').map(p => p.id));
 });
 
+test('Province ID is the integration key and both storefronts keep store filtering fail-closed', () => {
+    const provinceGeoJson = JSON.parse(fs.readFileSync('data/vietnam-provinces.geojson', 'utf8'));
+    const ids = provinceGeoJson.features.map(feature => feature.properties.id);
+    assert.equal(ids.length, 63);
+    assert.equal(new Set(ids).size, 63);
+    assert.equal(provinceGeoJson.features.some(feature => feature.properties.name === 'Đồng Nai'), true, 'Đồng Nai must retain a pre-2025 Province ID');
+
+    for (const page of ['index.html', 'index_2.html']) {
+        const html = fs.readFileSync(page, 'utf8');
+        assert.match(html, /registerProvinceFeatures\(provinceData\.features\)/);
+        assert.match(html, /productBelongsToProvince\(product, selectedProvince\)/);
+        assert.match(html, /findStoresForProvinceName\(selectedProvince\)/);
+        assert.match(html, /window\.OcopStores\?\.STORE_MAP/);
+    }
+});
+
 test('Category auto-recovery: falls back to all when province lacks products in chosen category', () => {
     const { normalizeProvinceName } = loadFilterHelpers();
     const dongNaiProducts = PRODUCTS.filter(p => normalizeProvinceName(p.region) === normalizeProvinceName('Đồng Nai'));

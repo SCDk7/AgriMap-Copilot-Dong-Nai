@@ -108,7 +108,7 @@
 <script src="ai-scenarios.js?v=60333ab19438"></script>
 <script src="product-locations.js?v=d77bbbbe902b"></script>
 <script src="ai-request-analysis.js?v=1c706a4af39d"></script>
-<script src="chat-fallback.js?v=60574c7e65d4"></script>
+<script src="chat-fallback.js?v=f88a916fddec"></script>
 <script src="client-image-match.js?v=cd2ffc124245"></script>
  <script src="chat-language.js?v=6239eb709716"></script>
  <link rel="stylesheet" href="assets/tailwind.css?v=2fb86b43b92f">
@@ -5570,7 +5570,7 @@
 <script src="product-search.js?v=48ab84c2fb78"></script>
 <script src="data.js?v=68091d401a06"></script>
  <script src="data/dong-nai-ocop-certified.js?v=68abe0d14c15"></script>
- <script src="ocop-stores.js?v=9a31f23afa01"></script>
+ <script src="ocop-stores.js?v=94f890a4da5d"></script>
  <script src="ai-business-knowledge.js?v=08196d7c741a"></script>
  <script src="assets/vendor/leaflet/leaflet.js?v=db49d009c841"></script>
  <script>
@@ -5646,6 +5646,8 @@
         let provinceProductsHidden = false;
         let provinceMap = null;
         let provinceBoundaryLayer = null;
+        const provinceIdByName = new Map();
+        const provinceNameById = new Map();
         let googleMapsEmbedApiKey = '';
         let googleMapsConfigPromise = null;
         let expandedDongNaiMapReturnFocus = null;
@@ -6951,6 +6953,33 @@
             if (norm === 'hcm' || norm === 'tphcm' || norm === 'hochiminh') return 'hochiminh';
             return norm;
         }
+        function registerProvinceFeatures(features) {
+            provinceIdByName.clear();
+            provinceNameById.clear();
+            (Array.isArray(features) ? features : []).forEach(feature => {
+                const id = String(feature?.properties?.id || '').trim();
+                const name = String(feature?.properties?.name || '').trim();
+                if (!id || !name) return;
+                const normalized = normalizeProvinceName(name);
+                provinceIdByName.set(normalized, id);
+                provinceNameById.set(id, name);
+            });
+        }
+        function resolveProvinceId(provinceOrName) {
+            const explicitId = typeof provinceOrName === 'object'
+                ? provinceOrName?.provinceId || provinceOrName?.id
+                : null;
+            if (explicitId && provinceNameById.has(String(explicitId))) return String(explicitId);
+            return provinceIdByName.get(normalizeProvinceName(
+                typeof provinceOrName === 'object' ? provinceOrName?.name : provinceOrName
+            )) || null;
+        }
+        function productBelongsToProvince(product, province) {
+            if (!product || !province) return false;
+            const productProvinceId = product.provinceId || product.provinceID || resolveProvinceId(product.region);
+            const selectedProvinceId = resolveProvinceId(province);
+            return Boolean(productProvinceId && selectedProvinceId && String(productProvinceId) === String(selectedProvinceId));
+        }
         function getProvinceStyle(feature) {
             const isSelected = selectedProvince?.id === feature.properties.id;
             return {
@@ -6985,7 +7014,8 @@
                 ko: '개 일치하는 제품',
                 ja: '件の一致する製品'
             };
-            status.textContent = `${selectedProvince.name} (${selectedProvince.id}) · ${productCount} ${matchingMap[currentLanguage] || matchingMap.vi}`;
+            const verifiedStoreCount = findStoresForProvinceName(selectedProvince).length;
+            status.textContent = `${selectedProvince.name} (${selectedProvince.id}) · ${productCount} ${matchingMap[currentLanguage] || matchingMap.vi} · ${verifiedStoreCount} điểm bán đã xác minh`;
         }
         function renderProvinceProducts() {
             const panel = document.getElementById('province-products-panel');
@@ -7000,9 +7030,7 @@
                 grid.replaceChildren();
                 return;
             }
-            const provinceProducts = products.filter(product =>
-                normalizeProvinceName(product.region) === normalizeProvinceName(selectedProvince.name)
-            );
+            const provinceProducts = products.filter(product => productBelongsToProvince(product, selectedProvince));
             panel.classList.remove('hidden');
             const provTitleMap = {
                 vi: `Đặc sản ${selectedProvince.name}`,
@@ -7170,7 +7198,7 @@
                     provinceBoundaryLayer?.setStyle(getProvinceStyle);
                 } else {
                     const normTarget = normalizeProvinceName(targetName);
-                    selectedProvince = { id: targetName, name: targetName };
+                    selectedProvince = { id: resolveProvinceId(targetName) || targetName, name: targetName };
                     provinceProductsHidden = false;
                     // Đồng bộ Macro Region (Bắc - Trung - Nam) theo tỉnh thành
                     let matchedMacro = null;
@@ -7238,7 +7266,7 @@
                 let matchedList = products;
                 if (selectedProvince) {
                     const normSel = normalizeProvinceName(selectedProvince.name);
-                    const provProducts = products.filter(p => normalizeProvinceName(p.region) === normSel);
+                    const provProducts = products.filter(p => productBelongsToProvince(p, selectedProvince));
                     // Nếu đang có category filter mà tỉnh này không có sản phẩm trong category đó, tự động chuyển category về 'all'
                     if (currentCategory !== 'all') {
                         const catMatch = provProducts.filter(p => {
@@ -7373,7 +7401,7 @@
             onProvinceFilterChange(provinceId);
         }
         function selectProvince(province) {
-            onProvinceFilterChange(province?.name || province?.id);
+            onProvinceFilterChange(province);
             revealProvinceProductsOnMobile();
         }
         function getApprovedStoreInfo(productOrId) {
@@ -7400,17 +7428,12 @@
         // OCOP Stores lookup & rendering for selected province
         function findStoresForProvinceName(provName) {
             if (!provName) return [];
-            const norm = typeof normalizeProvinceName === 'function' 
-                ? normalizeProvinceName(provName)
-                : provName.toLowerCase().replace(/[^a-z0-9]/g, '');
-            const dongNaiName = typeof normalizeProvinceName === 'function'
-                ? normalizeProvinceName('Đồng Nai')
-                : 'dongnai';
-            if (norm !== dongNaiName) return [];
-            return Object.values(window.OcopStores?.STORE_MAP || {}).filter(store =>
-                store?.region === 'Đồng Nai' &&
-                (store.approved === true || store.approvalStatus === 'approved' || store.verificationStatus === 'approved')
-            );
+            const selectedId = resolveProvinceId(provName);
+            if (!selectedId) return [];
+            return Object.values(window.OcopStores?.STORE_MAP || {}).filter(store => {
+                if (!store || !store.region || resolveProvinceId(store.region) !== selectedId) return false;
+                return store.approved === true || store.approvalStatus === 'approved' || store.verificationStatus === 'approved';
+            });
             
             let list = [];
             if (typeof OcopStores !== 'undefined' && OcopStores.STORE_MAP) {
@@ -7548,11 +7571,13 @@
                             <i class="fa-solid fa-store text-sky-600"></i>
                             <span>Danh Bạ Điểm Bán — ${provinceName} (${stores.length})</span>
                         </h4>
-                        <span class="text-[10px] font-black bg-sky-100 text-sky-700 px-2 py-0.5 rounded-full">Theo dữ liệu nội bộ · cần xác nhận</span>
+                        <span class="text-[10px] font-black bg-sky-100 text-sky-700 px-2 py-0.5 rounded-full">Đã đối chiếu ProductStore</span>
                     </div>
+                    <label class="sr-only" for="province-store-search">Tìm điểm bán theo tên, sản phẩm hoặc địa chỉ</label>
+                    <input id="province-store-search" type="search" class="w-full min-w-0 rounded-lg border border-sky-200 px-3 py-2 text-xs outline-none focus:border-sky-500" placeholder="Tìm cửa hàng, sản phẩm hoặc địa chỉ đã xác minh">
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 max-h-[360px] overflow-y-auto pr-1">
                         ${stores.map(s => `
-                            <div class="p-2.5 rounded-xl bg-sky-50/70 border border-sky-200/80 hover:border-sky-400 transition flex flex-col justify-between space-y-2 text-xs">
+                            <div data-province-store-card class="p-2.5 rounded-xl bg-sky-50/70 border border-sky-200/80 hover:border-sky-400 transition flex flex-col justify-between space-y-2 text-xs">
                                 <div class="space-y-1">
                                     <div class="flex items-start justify-between gap-1">
                                         <h5 class="font-bold text-slate-900 text-xs line-clamp-1" title="${s.primaryStore?.name || s.producerName}">
@@ -7584,6 +7609,13 @@
                     </div>
                 </div>
             `;
+            const search = panel.querySelector('#province-store-search');
+            if (search) search.addEventListener('input', () => {
+                const query = normalizeSearchText(search.value || '');
+                panel.querySelectorAll('[data-province-store-card]').forEach(card => {
+                    card.classList.toggle('hidden', Boolean(query) && !normalizeSearchText(card.textContent || '').includes(query));
+                });
+            });
         }
     // 3. HIGH-PRECISION INTERACTIVE GEO-MAP SVG (0ms, 100% OFFLINE, DARK-NAVY #0B2239)
     // =========================================================================
@@ -7717,6 +7749,7 @@
                     const response = await fetch('./data/vietnam-provinces.geojson');
                     if (response.ok) {
                         const provinceData = await response.json();
+                        registerProvinceFeatures(provinceData.features);
                         const provinceSelect = document.getElementById('province-map-select');
                         if (provinceSelect && provinceSelect.options.length <= 1) {
                             const seen = new Set();
