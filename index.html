@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#e6f4ea">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2315803d'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='36'>🌿</text></svg>">
+  <title>OCOP Đồng Nai — Đặc sản và điểm bán</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="locale.css">
+  <link rel="stylesheet" href="chatbot.css">
+</head>
+<body class="landing-page">
+  <header class="landing-header">
+    <a class="landing-brand" href="index.html" aria-label="OCOP Sales — Trang chủ" data-i18n-aria="home.brandHome">
+      <span class="landing-brand-mark">◢</span>
+      <span>OCOP SALES</span>
+    </a>
+    <nav class="landing-actions" aria-label="Điều hướng chính" data-i18n-aria="home.mainNav">
+      <a class="enter-button" href="shop.html"><span data-i18n="home.enter">Vào trang</span><span>↗</span></a>
+      <div class="locale-picker">
+        <button class="locale-trigger" type="button" aria-label="Chọn ngôn ngữ" data-i18n-aria="locale.menu" aria-haspopup="menu" aria-expanded="false">
+          <span>🌐</span><span class="locale-code">VI</span><span>⌄</span>
+        </button>
+        <div class="locale-menu" role="menu" aria-label="Chọn ngôn ngữ" data-i18n-aria="locale.menu">
+          <button type="button" role="menuitemradio" aria-checked="false" data-locale="vi"><b>VI</b><span>Tiếng Việt</span></button>
+          <button type="button" role="menuitemradio" aria-checked="false" data-locale="en"><b>EN</b><span>English</span></button>
+          <button type="button" role="menuitemradio" aria-checked="false" data-locale="zh"><b>ZH</b><span>中文</span></button>
+          <button type="button" role="menuitemradio" aria-checked="false" data-locale="ko"><b>KO</b><span>한국어</span></button>
+          <button type="button" role="menuitemradio" aria-checked="false" data-locale="ja"><b>JA</b><span>日本語</span></button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main class="landing-main">
+    <section class="landing-intro" aria-labelledby="landing-title">
+      <div class="landing-pill">♙ <span>🌟</span> <span data-i18n="home.badge">DANH MỤC ĐẶC SẢN VÀ ĐIỂM BÁN ĐỒNG NAI</span> <span>✨</span></div>
+      <div class="landing-message">
+        <h1 id="landing-title" data-i18n="home.heading">Đặc sản OCOP Đồng Nai</h1>
+        <h2 data-i18n="home.subtitle">Sản phẩm địa phương, thông tin rõ ràng, dễ tìm điểm bán</h2>
+        <p data-i18n="home.description">Tra cứu sản phẩm Đồng Nai trong danh mục cửa hàng và điểm bán trong danh bạ nội bộ. Chatbot không tra cứu dữ liệu sản phẩm trên web.</p>
+      </div>
+      <div class="landing-shortcuts">
+        <a href="#store-network"><span>▣</span><span data-i18n="home.stores">Điểm bán Đồng Nai</span></a>
+        <a href="shop.html#products"><span>🌱</span><span data-i18n="home.specialty">Đặc sản Đồng Nai</span></a>
+        <button type="button" id="assistantButton"><span>♧</span><span data-i18n="home.assistant">Chatbot theo dữ liệu nội bộ</span></button>
+      </div>
+    </section>
+
+    <section class="store-panel" id="store-network" aria-label="Điểm bán OCOP Đồng Nai" data-i18n-aria="home.storeRegion">
+      <div class="panel-heading">
+        <h2 data-i18n="home.panelTitle">🗺️ ĐIỂM BÁN OCOP ĐỒNG NAI</h2>
+        <p data-i18n="home.mapNote">Ranh giới tham khảo; chỉ ghim điểm OCOP đã duyệt có tọa độ xác minh.</p>
+      </div>
+      <div class="location-tabs" role="tablist" aria-label="Chọn khu vực" data-i18n-aria="home.locationTabs">
+        <button class="location-tab active" type="button" role="tab" aria-selected="true" data-i18n="home.allLocations" data-location="Toàn tỉnh Đồng Nai" data-address="Tỉnh Đồng Nai, Việt Nam" data-title="Toàn tỉnh Đồng Nai" data-phone="1900 888 688" data-hours="07:30 - 21:00" data-product="Bưởi Tân Triều, Ca cao Trọng Đức, Hạt điều Vinahe, Trà khô qua rừng Hiệp Vân, Trà sen Nhơn Trạch, Mật ong hoa tràm" data-map-query="Đồng Nai, Việt Nam" data-zoom="9">📍 Toàn tỉnh Đồng Nai</button>
+        <button class="location-tab" type="button" role="tab" aria-selected="false" data-i18n="home.tanTrieu" data-location="Bưởi Tân Triều (Vĩnh Cửu)" data-address="Xã Tân Bình, Huyện Vĩnh Cửu, Tỉnh Đồng Nai" data-title="HTX Nông nghiệp Dịch vụ Tân Triều" data-phone="092.168.612" data-hours="07:30 - 21:00" data-product="Bưởi đường lá cam Tân Triều, Rượu bưởi Tân Triều (OCOP 4 Sao)" data-map-query="HTX Nông nghiệp Dịch vụ Tân Triều, Tân Bình, Vĩnh Cửu, Đồng Nai" data-zoom="15">🍊 Bưởi Tân Triều (Vĩnh Cửu)</button>
+        <button class="location-tab" type="button" role="tab" aria-selected="false" data-i18n="home.cacao" data-location="Ca cao Trọng Đức (Định Quán)" data-address="Định Quán, Tỉnh Đồng Nai" data-title="Cơ sở Ca cao Trọng Đức" data-phone="1900 888 688" data-hours="07:30 - 21:00" data-product="Bột cacao nguyên chất Trọng Đức (OCOP 5 Sao)" data-map-query="Ca cao Trọng Đức, Định Quán, Đồng Nai" data-zoom="14">🍫 Ca cao Trọng Đức (Định Quán)</button>
+        <button class="location-tab" type="button" role="tab" aria-selected="false" data-i18n="home.hiepVan" data-location="Khô gà rừng Hiệp Vân" data-address="Số 21, Đường Nguyễn Trường Tộ, Xuân An, Long Khánh, Tỉnh Đồng Nai" data-title="Showroom Dược liệu Khô qua rừng Hiệp Vân" data-phone="093.175.625" data-hours="07:30 - 21:00" data-product="Trà khô qua rừng Hiệp Vân, Dược liệu Long Khánh" data-map-query="Showroom Dược liệu Khô qua rừng Hiệp Vân, Long Khánh, Đồng Nai" data-zoom="15">🏪 Khô gà rừng Hiệp Vân</button>
+        <button class="location-tab" type="button" role="tab" aria-selected="false" data-location="Showroom Hạt điều Vinahe Đồng Nai" data-address="Quốc lộ 1A, Tân Hòa, Trảng Bom, Tỉnh Đồng Nai" data-title="Showroom Hạt điều Vinahe Đồng Nai" data-phone="094.182.638" data-hours="07:30 - 21:00" data-product="Hạt điều rang muối Vinahe Đồng Nai" data-map-query="Showroom Hạt điều Vinahe, Tân Hòa, Trảng Bom, Đồng Nai" data-zoom="15">🌰 Hạt điều Vinahe (Trảng Bom)</button>
+        <button class="location-tab" type="button" role="tab" aria-selected="false" data-location="Đại lý Nông sản sấy Cường Hoa Đồng Nai" data-address="Đại lộ Trung tâm hành chính, TP. Đồng Nai" data-title="Đại lý Nông sản sấy Cường Hoa Đồng Nai" data-phone="095.189.651" data-hours="07:30 - 21:00" data-product="Mật ong hoa tràm / hoa cao su Đồng Nai" data-map-query="Đại lý Nông sản sấy Cường Hoa Đồng Nai, Đồng Nai, Việt Nam" data-zoom="14">🍯 Nông sản Cường Hoa</button>
+      </div>
+
+      <div class="map-frame">
+        <iframe id="locationMap" title="Bản đồ điểm bán OCOP Đồng Nai" src="https://maps.google.com/maps?q=%C4%90%E1%BB%93ng%20Nai%2C%20Vi%E1%BB%87t%20Nam&z=9&output=embed" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+        <div class="map-toolbar-overlay" aria-label="Điều khiển bản đồ">
+          <div class="map-zoom-group">
+            <button class="map-zoom-btn" id="mapZoomIn" type="button" aria-label="Phóng to bản đồ" title="Phóng to">+</button>
+            <button class="map-zoom-btn" id="mapZoomOut" type="button" aria-label="Thu nhỏ bản đồ" title="Thu nhỏ">−</button>
+            <button class="map-control" id="mapCenter" type="button" aria-label="Định tâm bản đồ" data-i18n-aria="home.centerMap" title="Định tâm bản đồ">⌖</button>
+          </div>
+          <a class="map-open" id="mapOpenLink" data-i18n="home.openMaps" href="https://www.google.com/maps/search/?api=1&query=%C4%90%E1%BB%93ng+Nai%2C+Vi%E1%BB%87t+Nam" target="_blank" rel="noopener noreferrer">Open in Maps ↗</a>
+        </div>
+        <div class="map-markers-bar" id="mapMarkersBar" aria-label="Ghim điểm bán trên bản đồ">
+          <button class="map-pin active" type="button" data-location="Toàn tỉnh Đồng Nai"><span>📍</span> Đồng Nai</button>
+          <button class="map-pin" type="button" data-location="Bưởi Tân Triều (Vĩnh Cửu)"><span>📌</span> Tân Triều</button>
+          <button class="map-pin" type="button" data-location="Ca cao Trọng Đức (Định Quán)"><span>📌</span> Trọng Đức</button>
+          <button class="map-pin" type="button" data-location="Khô gà rừng Hiệp Vân"><span>📌</span> Hiệp Vân</button>
+          <button class="map-pin" type="button" data-location="Showroom Hạt điều Vinahe Đồng Nai"><span>📌</span> Vinahe</button>
+          <button class="map-pin" type="button" data-location="Đại lý Nông sản sấy Cường Hoa Đồng Nai"><span>📌</span> Cường Hoa</button>
+        </div>
+      </div>
+
+      <div class="map-actions">
+        <p>📍 <span id="mapStatusText" data-i18n="home.mapReady">Google Maps Đồng Nai sẵn sàng · Nhấp chọn điểm bán phía trên để xem vị trí &amp; chỉ đường</span></p>
+        <a id="directionsLink" data-i18n="home.directions" href="https://www.google.com/maps/dir/?api=1&destination=%C4%90%E1%BB%93ng+Nai%2C+Vi%E1%BB%87t+Nam" target="_blank" rel="noopener noreferrer">◆ Chỉ đường Google Maps</a>
+      </div>
+      <article class="selected-location">
+        <div class="selected-title">
+          <div><h3 id="selectedName">Toàn tỉnh Đồng Nai</h3><span id="selectedAddress">📍 Tỉnh Đồng Nai, Việt Nam</span></div>
+          <b data-i18n="home.localSpecialty">ĐẶC SẢN OCOP ĐỒNG NAI</b>
+        </div>
+        <p class="hotline"><span data-i18n="home.hotline">☎ Hotline:</span> <strong id="selectedPhone">1900 888 688</strong> <span id="selectedHours" data-i18n="home.hours">(Giờ mở cửa: 07:30 - 21:00)</span></p>
+        <p class="featured-products"><span data-i18n="home.featured">🛍 Sản phẩm tiêu biểu:</span> <span id="selectedProduct">Bưởi Tân Triều, Ca cao Trọng Đức, Hạt điều Vinahe, Trà khô qua rừng Hiệp Vân, Trà sen Nhơn Trạch</span></p>
+        <p class="map-coords">🧭 <span>Điểm ghim bản đồ:</span> <strong id="selectedQueryText">Đồng Nai, Việt Nam</strong></p>
+      </article>
+      <div class="network-heading">
+        <h3 id="networkHeadingTitle" data-i18n="home.network">▣ MẠNG LƯỚI ĐIỂM BÁN &amp; HỢP TÁC XÃ OCOP — ĐỒNG NAI (5)</h3>
+        <div class="network-heading-actions">
+          <button class="network-show-all" id="showAllStores" type="button" hidden>Hiện tất cả</button>
+          <span data-i18n="home.certified">Đạt Chuẩn OCOP</span>
+        </div>
+      </div>
+      <div class="store-grid">
+        <button class="store-card" type="button" data-location="Bưởi Tân Triều (Vĩnh Cửu)" data-address="Xã Tân Bình, Huyện Vĩnh Cửu, Tỉnh Đồng Nai" data-title="HTX Nông nghiệp Dịch vụ Tân Triều" data-phone="092.168.612" data-hours="07:30 - 21:00" data-product="Bưởi đường lá cam Tân Triều, Rượu bưởi Tân Triều (OCOP 4 Sao)" data-map-query="HTX Nông nghiệp Dịch vụ Tân Triều, Tân Bình, Vĩnh Cửu, Đồng Nai" data-zoom="15">
+          <strong>HTX Nông nghiệp Dịch vụ Tân Triều – Bưởi</strong><span class="stars">5★</span>
+          <small>📍 Tân Bình, Huyện Vĩnh Cửu, Tỉnh Đồng Nai</small><small class="phone">☎ 092.168.612 <i>(07:30–21:00)</i></small>
+          <span class="store-product">Bưởi đường lá cam Tân Triều, Rượu bưởi Tân Triều</span><em data-i18n="home.storeDirections">◆ Chỉ Đường</em>
+        </button>
+        <button class="store-card" type="button" data-location="Ca cao Trọng Đức (Định Quán)" data-address="Định Quán, Tỉnh Đồng Nai" data-title="Cơ sở Ca cao Trọng Đức" data-phone="1900 888 688" data-hours="07:30 - 21:00" data-product="Bột cacao nguyên chất Trọng Đức (OCOP 5 Sao)" data-map-query="Ca cao Trọng Đức, Định Quán, Đồng Nai" data-zoom="14">
+          <strong>Cơ sở Ca cao Trọng Đức – Định Quán</strong><span class="stars">5★</span>
+          <small>📍 Huyện Định Quán, Tỉnh Đồng Nai</small><small class="phone">☎ 1900 888 688 <i>(07:30–21:00)</i></small>
+          <span class="store-product">Bột cacao nguyên chất Trọng Đức</span><em data-i18n="home.storeDirections">◆ Chỉ Đường</em>
+        </button>
+        <button class="store-card" type="button" data-location="Khô gà rừng Hiệp Vân" data-address="Số 21, Đường Nguyễn Trường Tộ, Xuân An, Long Khánh, Tỉnh Đồng Nai" data-title="Showroom Dược liệu Khô qua rừng Hiệp Vân" data-phone="093.175.625" data-hours="07:30 - 21:00" data-product="Trà khô qua rừng Hiệp Vân, Dược liệu Long Khánh" data-map-query="Showroom Dược liệu Khô qua rừng Hiệp Vân, Long Khánh, Đồng Nai" data-zoom="15">
+          <strong>Showroom Dược liệu Khô qua rừng Hiệp Vân</strong><span class="stars">5★</span>
+          <small>📍 Số 21, Đường Nguyễn Trường Tộ, Xuân An, Long Khánh, Đồng Nai</small><small class="phone">☎ 093.175.625 <i>(07:30–21:00)</i></small>
+          <span class="store-product">Trà khô qua rừng Hiệp Vân, Dược liệu Long Khánh</span><em data-i18n="home.storeDirections">◆ Chỉ Đường</em>
+        </button>
+        <button class="store-card" type="button" data-location="Showroom Hạt điều Vinahe Đồng Nai" data-address="Quốc lộ 1A, Tân Hòa, Trảng Bom, Tỉnh Đồng Nai" data-title="Showroom Hạt điều Vinahe Đồng Nai" data-phone="094.182.638" data-hours="07:30 - 21:00" data-product="Hạt điều rang muối Vinahe Đồng Nai" data-map-query="Showroom Hạt điều Vinahe, Tân Hòa, Trảng Bom, Đồng Nai" data-zoom="15">
+          <strong>Showroom Hạt điều Vinahe Đồng Nai</strong><span class="stars">4★</span>
+          <small>📍 Quốc lộ 1A, Tân Hòa, Trảng Bom, Tỉnh Đồng Nai</small><small class="phone">☎ 094.182.638 <i>(07:30–21:00)</i></small>
+          <span class="store-product">Hạt điều rang muối Vinahe Đồng Nai</span><em data-i18n="home.storeDirections">◆ Chỉ Đường</em>
+        </button>
+        <button class="store-card" type="button" data-location="Đại lý Nông sản sấy Cường Hoa Đồng Nai" data-address="Đại lộ Trung tâm hành chính, TP. Đồng Nai" data-title="Đại lý Nông sản sấy Cường Hoa Đồng Nai" data-phone="095.189.651" data-hours="07:30 - 21:00" data-product="Mật ong hoa tràm / hoa cao su Đồng Nai" data-map-query="Đại lý Nông sản sấy Cường Hoa Đồng Nai, Đồng Nai, Việt Nam" data-zoom="14">
+          <strong>Đại lý Nông sản sấy Cường Hoa Đồng Nai</strong><span class="stars">4★</span>
+          <small>📍 Đại lộ Trung tâm hành chính, TP. Đồng Nai</small><small class="phone">☎ 095.189.651 <i>(07:30–21:00)</i></small>
+          <span class="store-product">Mật ong hoa tràm / hoa cao su Đồng Nai</span><em data-i18n="home.storeDirections">◆ Chỉ Đường</em>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="landing-footer">
+    <a href="shop.html" data-i18n="home.footer">🌟　🌿 KHÁM PHÁ ĐẶC SẢN ĐỒNG NAI</a>
+  </footer>
+  <section class="ocop-chat" id="ocopChat" hidden role="dialog" aria-modal="false" aria-labelledby="chatTitle">
+    <header class="chat-header">
+      <span class="chat-avatar" aria-hidden="true">🌿</span><span class="chat-online" aria-hidden="true"></span>
+      <strong class="chat-title" id="chatTitle" data-i18n="chat.title">TRỢ LÝ AI OCOP ĐỒNG NAI</strong>
+      <button class="chat-settings-toggle" type="button" aria-label="Cài đặt Gemini AI" title="Cấu hình Gemini API" aria-expanded="false">⚙️</button>
+      <button class="chat-reset" type="button" aria-label="Làm mới hội thoại" data-i18n="chat.reset" data-i18n-aria="chat.reset">⟲ Làm mới</button>
+      <button class="chat-close" type="button" aria-label="Đóng chatbot" data-i18n-aria="chat.close">×</button>
+    </header>
+    <div class="chat-api-bar" id="chatApiBar" hidden>
+      <label for="chatApiKeyInput">Gemini API Key (tùy chọn):</label>
+      <div class="chat-api-row">
+        <input id="chatApiKeyInput" type="password" placeholder="Dán Gemini API key hoặc để trống dùng AI cục bộ..." autocomplete="off">
+        <button type="button" id="chatApiSave">Lưu</button>
+        <button type="button" id="chatApiClear">Xóa</button>
+      </div>
+      <small id="chatApiHint">Mặc định dùng bộ tư vấn OCOP Đồng Nai cục bộ (không cần API key).</small>
+    </div>
+    <div class="chat-messages" role="log" aria-live="polite" aria-relevant="additions">
+      <div class="chat-message assistant">
+        <span class="chat-avatar" aria-hidden="true">🌿</span>
+        <div class="chat-bubble">
+          <p data-i18n="chat.welcome">Dạ, em là Trợ lý AI OCOP Đồng Nai. Em tư vấn đặc sản theo ngân sách (200k–1tr+), gợi ý điểm bán &amp; lịch trình tham quan nhà vườn, hỗ trợ đặt hàng và soạn mô tả sản phẩm cho nhà vườn/HTX.</p>
+          <div class="chat-intents">
+            <button type="button" data-chat-intent="product" data-i18n="chat.intentProduct">🍊 Đặc sản &amp; Điểm bán</button>
+            <button type="button" data-chat-prompt="Tư vấn combo quà tặng ngân sách 500.000đ">🎁 Quà tặng 500k</button>
+            <button type="button" data-chat-prompt="Gợi ý lịch trình tham quan nhà vườn OCOP Đồng Nai 1 ngày">🗺️ Lịch trình nhà vườn</button>
+            <button type="button" data-chat-prompt="Giúp tôi soạn mô tả sản phẩm OCOP Đồng Nai để đăng bán">✍️ Soạn mô tả SP</button>
+          </div>
+          <p data-i18n="chat.helpPrompt">Anh/chị đang tìm đặc sản theo ngân sách, khu vực nào ở Đồng Nai, hay cần gợi ý lịch trình trải nghiệm ạ?</p>
+          <p class="chat-note" data-i18n="chat.footerNote">Dữ liệu sản phẩm &amp; điểm bán lấy trực tiếp từ danh mục OCOP Đồng Nai. Luôn sẵn sàng tư vấn kể cả khi ngoại tuyến.</p>
+        </div>
+      </div>
+    </div>
+    <footer class="chat-footer">
+      <div class="chat-quickbar">
+        <button class="chat-contact" type="button" data-chat-support data-i18n="chat.contact">👩🏻‍💻 Gặp Admin / CSKH</button>
+        <button type="button" data-chat-prompt="Ngân sách 300.000đ mua gì ở Đồng Nai?">💰 Ngân sách 300k</button>
+        <button type="button" data-chat-prompt="Tìm điểm bán bưởi Tân Triều và cacao Trọng Đức">📍 Điểm bán &amp; Chỉ đường</button>
+        <button type="button" data-chat-prompt="Lịch trình tham quan nhà vườn Đồng Nai">🗺️ Tour nhà vườn</button>
+        <button type="button" data-chat-prompt="Soạn mô tả sản phẩm Bột cacao nguyên chất Trọng Đức">✍️ Soạn mô tả</button>
+        <button type="button" data-chat-intent="order" data-i18n="chat.intentOrder">Hỗ trợ đặt hàng</button>
+      </div>
+      <form class="chat-composer" id="chatbotForm">
+        <input id="chatbotAttachment" type="file" accept="image/*" hidden>
+        <button class="chat-attach" type="button" aria-label="Chọn ảnh" data-i18n-aria="chat.attach">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18.5v-13Z"/><circle cx="9" cy="9" r="1.5"/><path d="m5.5 18 4.2-4.2a1.5 1.5 0 0 1 2.1 0l1.7 1.7 1.2-1.2a1.5 1.5 0 0 1 2.1 0l1.7 1.7"/></svg>
+        </button>
+        <label class="chat-sr-only" for="chatbotInput" data-i18n="chat.inputLabel">Nội dung tin nhắn</label>
+        <textarea id="chatbotInput" rows="1" placeholder="Hỏi ngân sách 500k, điểm bán, lịch trình hoặc soạn mô tả..." data-i18n-placeholder="chat.placeholder"></textarea>
+        <button class="chat-voice" type="button" aria-label="Nhập giọng nói" data-i18n-aria="chat.voice">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7"/></svg>
+        </button>
+        <button type="submit" aria-label="Gửi tin nhắn" data-i18n-aria="chat.send">➤</button>
+      </form>
+      <p class="chat-status" id="chatbotStatus" role="status" aria-live="polite"></p>
+    </footer>
+  </section>
+  <script src="locale.js"></script>
+  <script src="catalog.js"></script>
+  <script src="cart.js"></script>
+  <script src="chatbot.js"></script>
+  <script src="home.js"></script>
+</body>
+</html>

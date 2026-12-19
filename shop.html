@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#e6f4ea">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%2315803d'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='36'>🌿</text></svg>">
+  <title>OCOP Sales — Đặc sản Đồng Nai</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="locale.css">
+  <link rel="stylesheet" href="chatbot.css">
+  <link rel="stylesheet" href="auth.css">
+</head>
+<body>
+  <div class="top-accent"></div>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="OCOP Sales - Trang chủ" data-i18n-aria="home.brandHome">
+      <span class="brand-mark">◢</span><span class="brand-name">OCOP</span>
+    </a>
+    <nav class="quick-links" aria-label="Điều hướng nhanh" data-i18n-aria="shop.quickNav">
+      <a href="#products"><span>🌟</span> <span data-i18n="shop.specialty">Đặc sản Đồng Nai</span></a>
+      <a href="index.html#store-network"><span>▦</span> <span data-i18n="shop.stores">Điểm bán Đồng Nai</span></a>
+    </nav>
+    <div class="header-actions">
+      <button class="cart-button" id="cartButton" type="button" aria-expanded="false" aria-haspopup="dialog"><span data-i18n="shop.cart">🛒 Giỏ hàng</span> <span class="cart-count" id="cartCount">0</span></button>
+      <div class="locale-picker">
+        <button class="locale-trigger" type="button" aria-label="Chọn ngôn ngữ" data-i18n-aria="locale.menu" aria-haspopup="menu" aria-expanded="false">
+          <span>🌐</span><span class="locale-code">VI</span><span>⌄</span>
+        </button>
+        <div class="locale-menu" role="menu" aria-label="Chọn ngôn ngữ" data-i18n-aria="locale.menu">
+          <button type="button" role="menuitemradio" aria-checked="false" data-locale="vi"><b>VI</b><span>Tiếng Việt</span></button>
+          <button type="button" role="menuitemradio" aria-checked="false" data-locale="en"><b>EN</b><span>English</span></button>
+          <button type="button" role="menuitemradio" aria-checked="false" data-locale="zh"><b>ZH</b><span>中文</span></button>
+          <button type="button" role="menuitemradio" aria-checked="false" data-locale="ko"><b>KO</b><span>한국어</span></button>
+          <button type="button" role="menuitemradio" aria-checked="false" data-locale="ja"><b>JA</b><span>日本語</span></button>
+        </div>
+      </div>
+      <button class="login-button" id="loginButton" type="button" aria-label="Đăng nhập hoặc đăng ký" data-i18n="shop.login" data-i18n-aria="auth.open">♟ Đăng Nhập</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="intro-title">
+      <div class="announcement"><span>🛡</span><span data-i18n="shop.announcement">Thông tin được gợi ý tham khảo nội bộ, điểm bán hiển thị đã được xác thực</span></div>
+      <div class="intro-eyebrow" data-i18n="shop.eyebrow">🔎 CHUỖI CUNG ỨNG SỐ OCOP 4.0</div>
+      <div class="heading-row"><span></span><h1 id="intro-title"><span data-i18n="shop.heroLine1">CAM KẾT VẬN HÀNH CHUỖI CUNG ỨNG SỐ</span><br><span data-i18n="shop.heroLine2">TOÀN DIỆN</span></h1><span></span></div>
+      <p class="intro-copy"><span data-i18n="shop.heroDescription">Nền tảng chuẩn hóa dữ liệu pháp lý, tối ưu logistics và vận hành bền vững cạnh tranh cho hợp tác xã nông sản 63 tỉnh thành.</span></p>
+      <div class="benefit-cards">
+        <article class="benefit-card"><span class="benefit-icon green">🛡</span><h2 data-i18n="shop.originTitle">Nguồn gốc rõ ràng</h2><p data-i18n="shop.originText">Thông tin và sao OCOP.</p><small data-i18n="shop.originBadge">● Thông tin minh bạch</small></article>
+        <article class="benefit-card"><span class="benefit-icon gold">🏺</span><h2 data-i18n="shop.storyTitle">Câu chuyện đặc sản</h2><p data-i18n="shop.storyText">Khám phá văn hóa vùng miền.</p><small data-i18n="shop.storyBadge">▪ Di sản Việt</small></article>
+        <article class="benefit-card"><span class="benefit-icon blue">🛵</span><h2 data-i18n="shop.locationTitle">Tìm điểm bán</h2><p data-i18n="shop.locationText">Tra cứu cửa hàng trên bản đồ.</p><small data-i18n="shop.locationBadge">▦ Kết nối địa phương</small></article>
+        <article class="benefit-card"><span class="benefit-icon chart">📊</span><h2 data-i18n="shop.advisorTitle">Tư vấn 24/7</h2><p data-i18n="shop.advisorText">Hỗ trợ lựa chọn và đặt hàng.</p><small data-i18n="shop.advisorBadge">⌁ Trợ lý sản phẩm</small></article>
+      </div>
+      <div class="service-strip">
+        <div><span>♙</span><b data-i18n="shop.certified">100% Chuẩn OCOP</b><small data-i18n="shop.certifiedText">Đạt 3–5 Sao kiểm định quốc gia</small></div>
+        <div><span>🚚</span><b data-i18n="shop.shipping">Giao Hàng Toàn Quốc</b><small data-i18n="shop.shippingText">Đóng gói chuẩn nông sản sạch</small></div>
+        <div><span>▣</span><b data-i18n="shop.inspect">Đồng Kiểm Khi Nhận</b><small data-i18n="shop.inspectText">Kiểm tra đúng hàng mới trả tiền</small></div>
+        <div><span>↶</span><b data-i18n="shop.returns">Đổi Trả Uy Tín 7 Ngày</b><small data-i18n="shop.returnsText">Hỗ trợ nhanh nếu lỗi sản xuất</small></div>
+      </div>
+    </section>
+
+    <section class="catalog-shell" id="products" aria-label="Danh mục sản phẩm OCOP Đồng Nai" data-i18n-aria="shop.catalog">
+      <div class="catalog-note">
+        <div class="note-links"><a href="index.html#store-network" data-i18n="shop.noteStores">▣ ĐIỂM BÁN OCOP</a><span data-i18n="shop.noteCatalog">▦ Danh mục sản phẩm Đồng Nai</span><i>•</i><span data-i18n="shop.noteInternal">♟ Điểm bán theo danh bạ nội bộ</span><i>•</i><span data-i18n="shop.noteNoWeb">ⓘ Không tra cứu dữ liệu sản phẩm trên web</span></div>
+      </div>
+      <div class="catalog-layout">
+        <aside class="filters" aria-label="Bộ lọc sản phẩm" data-i18n-aria="shop.filters">
+          <div class="filter-categories" id="categoryFilters">
+            <button class="category active" data-category="all"><span>🪶</span><span data-i18n="shop.categoryAll">Tất cả danh mục</span><b>0</b></button>
+            <button class="category" data-category="herbal"><span>🌿</span><span data-i18n="shop.categoryHerbal">Thảo Dược &amp; Y Học Cổ Truyền</span><b>0</b></button>
+            <button class="category" data-category="gift"><span>🎁</span><span data-i18n="shop.categoryGift">Quà Tặng Di Sản Cao Cấp</span><b>0</b></button>
+            <button class="category" data-category="farm"><span>🍃</span><span data-i18n="shop.categoryFarm">Nông Sản Chế Biến Sâu</span><b>0</b></button>
+            <button class="category" data-category="specialty"><span>🍊</span><span data-i18n="shop.categorySpecialty">Đặc Sản Thực Phẩm Bản Địa</span><b>0</b></button>
+            <button class="category" data-category="spice"><span>🌱</span><span data-i18n="shop.categorySpice">Gia Vị &amp; Hương Liệu Thổ Nhưỡng</span><b>0</b></button>
+            <button class="category" data-category="five"><span>⭐</span><span data-i18n="shop.categoryFive">Chứng nhận OCOP 5 Sao</span><b>0</b></button>
+            <button class="category" data-category="four"><span>♙</span><span data-i18n="shop.categoryFour">Chứng nhận OCOP 4 Sao</span><b>0</b></button>
+            <button class="category" data-category="three"><span>🟡</span><span data-i18n="shop.categoryThree">Chứng nhận OCOP 3 Sao Đồng Nai</span><b>0</b></button>
+          </div>
+          <label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Tên đặc sản hoặc khu vực Đồng Nai" data-i18n-placeholder="shop.searchPlaceholder"><button type="button" id="searchAction" aria-label="Tìm kiếm" data-i18n-aria="shop.search">🔍</button></label>
+          <div class="suggestions"><b data-i18n="shop.suggestions">GỢI Ý:</b><button type="button" data-search="Hạt điều">Hạt điều</button><button type="button" data-search="cacao">Bột cacao</button><button type="button" data-search="Trà sen">Trà sen</button><button type="button" data-search="Mật ong">Mật ong</button><button type="button" data-search="Bưởi Tân Triều">Bưởi Tân Triều</button></div>
+          <div class="combo"><b data-i18n="shop.combo">✨ Combo AI:</b><button type="button" data-max="500000">500k</button><button type="button" data-max="1000000" data-i18n="shop.million">1 Triệu</button><button type="button" data-max="3000000">VIP 3 Tr</button></div>
+          <div class="budget-title"><span data-i18n="shop.budgetTitle">🪄 AI THIẾT KẾ GÓI QUÀ B2B &amp; TỐI ƯU NGÂN SÁCH</span><span>AI</span></div>
+          <div class="budget-options">
+            <button type="button" data-max="200000">🎁 200.000 đ</button><button type="button" data-max="300000">🎁 300.000 đ</button>
+            <button type="button" data-max="500000">🎁 500.000 đ</button><button type="button" data-max="1000000">🎁 1.000.000 đ</button>
+          </div>
+          <button class="chatbot-open" type="button" id="chatOpen" data-i18n="shop.chatbot">♧ Mở Chatbot AI Tư Vấn 24/7</button>
+        </aside>
+
+        <div class="product-area">
+          <div class="toolbar">
+            <span class="sort-label" data-i18n="shop.sortBy">☷ Sắp xếp theo:</span>
+            <button class="sort active" data-sort="popular" data-i18n="shop.popular">Phổ biến</button><button class="sort" data-sort="bestseller" data-i18n="shop.bestSelling">Bán chạy</button>
+            <span class="divider"></span><span class="sort-label" data-i18n="shop.rating">Phân hạng:</span>
+            <button class="rating-filter active" data-rating="all" data-i18n="shop.all">Tất cả</button>
+            <button class="rating-filter" data-rating="5">★★★★★ <span data-i18n="shop.fiveStars">5 Sao</span> <small>(0)</small></button>
+            <button class="rating-filter" data-rating="4">★★★★☆ <span data-i18n="shop.fourStars">4 Sao</span> <small>(0)</small></button>
+            <button class="rating-filter" data-rating="3">★★★☆☆ <span data-i18n="shop.threeStars">3 Sao</span> <small>(0)</small></button>
+            <button class="sort price-sort" id="priceSort" data-i18n="shop.price">Giá ↕</button>
+            <button class="reset-button" id="resetFilters" data-i18n="shop.reset">⟳ Thiết lập lại</button>
+          </div>
+          <div class="product-grid" id="productGrid"></div>
+          <div class="empty-state" id="emptyState" hidden data-i18n="shop.empty">Không tìm thấy sản phẩm phù hợp. Hãy thử bộ lọc khác nhé.</div>
+          <nav class="pagination" id="paginationNav" aria-label="Phân trang" data-i18n-aria="shop.pagination"><button type="button" disabled data-i18n="shop.previous">‹ Trước</button><button type="button" class="current">1</button><button type="button" disabled data-i18n="shop.next">Sau ›</button></nav>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="legal">
+        <div><b data-i18n="shop.legalTitle">© 2026 OCOP SALES VIỆT NAM — BẢN QUYỀN THUỘC VỀ ĐỀ ÁN AI DIGITAL BUSINESS CHALLENGE 2026</b>
+          <p><span data-i18n="shop.legalLine1">Giấy chứng nhận ĐKKD &amp; Xúc tiến thương mại OCOP Quốc Gia số: 0312461711 do Sở KH&amp;ĐT TP.HCM cấp.</span><br><span data-i18n="shop.legalLine2">Trụ sở chính: 496 - 496A - 496B Nguyễn Thị Minh Khai, Phường 2, Quận 3, TP.HCM &amp; Hệ thống Trung tâm OCOP Toàn Quốc.</span></p>
+        </div><span class="verified">✅ <span data-i18n="shop.announced">ĐÃ THÔNG BÁO</span><br><span data-i18n="shop.ministry">BỘ CÔNG THƯƠNG</span></span>
+      </div>
+      <div class="footer-columns">
+        <div><h2 data-i18n="shop.contact">THÔNG TIN LIÊN HỆ</h2><p>📍 496 Nguyễn Thị Minh Khai, Phường 2, Quận 3, TP. Hồ Chí Minh</p><p><span data-i18n="shop.hotline">📞 Hotline:</span> 1900 888 688 <span data-i18n="shop.free">(Miễn phí)</span></p><p data-i18n="shop.customerCare">✉️ Liên hệ CSKH</p></div>
+        <div><h2 data-i18n="shop.explore">KHÁM PHÁ OCOP VIỆT NAM</h2><a href="#products" data-i18n="shop.discover">🌾 Khám phá đặc sản theo tỉnh thành</a><a href="index.html#store-network" data-i18n="shop.findStores">▦ Tra cứu điểm bán OCOP</a><a href="#chatOpen" data-i18n="shop.support">♧ Tư vấn và hỗ trợ mua hàng</a></div>
+        <div><h2 data-i18n="shop.about">VỀ OCOP SALES AI</h2><p data-i18n="shop.aboutText">Nền tảng xúc tiến thương mại nông sản số 1 Việt Nam. Kết nối trực tiếp các sản phẩm OCOP chuẩn 4–5 sao từ vùng sản xuất đến người tiêu dùng cả nước.</p></div>
+      </div>
+      <div class="footer-bottom"><span data-i18n="shop.copyright">© 2026 OCOP Sales. Bảo lưu mọi quyền.</span><div><a href="#products" data-i18n="shop.orderInfo">Thông tin đặt hàng</a><i>·</i><a href="#products" data-i18n="shop.introduction">Giới thiệu</a><i>·</i><a href="index.html#store-network" data-i18n="shop.contactLink">Liên hệ</a><i>·</i><a href="#products" data-i18n="shop.privacy">Chính sách bảo mật</a></div></div>
+      <div class="photo-attribution">Ảnh minh họa, không phải ảnh xác nhận từ điểm bán; ảnh được cắt khung để vừa giao diện. Nguồn: <a href="https://commons.wikimedia.org/wiki/File:Cashew_nuts_with_skin.jpg" target="_blank" rel="noopener noreferrer">Hạt điều — Fumikas Sagisavas (CC0)</a>; <a href="https://stocksnap.io/photo/cocoa-powder-1TAD4EJHVV" target="_blank" rel="noopener noreferrer">Ca cao — Jess Watters (CC0)</a>; <a href="https://www.flickr.com/photos/56278354@N00/3647538158" target="_blank" rel="noopener noreferrer">Trà — ePi.Longo</a> (<a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 2.0</a>); <a href="https://www.flickr.com/photos/43881438@N00/225555649" target="_blank" rel="noopener noreferrer">Mật ong — Vicky Brock</a> (<a href="https://creativecommons.org/licenses/by-sa/2.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 2.0</a>); <a href="https://commons.wikimedia.org/wiki/File:Pomelo_fruit.jpg" target="_blank" rel="noopener noreferrer">Bưởi — Ivar Leidus</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>).</div>
+    </div>
+  </footer>
+  <button class="back-top" id="backTop" type="button">↑ <span data-i18n="shop.backTop">Lên đầu trang</span></button>
+  <section class="ocop-chat" id="ocopChat" hidden role="dialog" aria-modal="false" aria-labelledby="chatTitle">
+    <header class="chat-header">
+      <span class="chat-avatar" aria-hidden="true">🌿</span><span class="chat-online" aria-hidden="true"></span>
+      <strong class="chat-title" id="chatTitle" data-i18n="chat.title">TRỢ LÝ AI OCOP ĐỒNG NAI</strong>
+      <button class="chat-settings-toggle" type="button" aria-label="Cài đặt Gemini AI" title="Cấu hình Gemini API" aria-expanded="false">⚙️</button>
+      <button class="chat-reset" type="button" aria-label="Làm mới hội thoại" data-i18n="chat.reset" data-i18n-aria="chat.reset">⟲ Làm mới</button>
+      <button class="chat-close" type="button" aria-label="Đóng chatbot" data-i18n-aria="chat.close">×</button>
+    </header>
+    <div class="chat-api-bar" id="chatApiBar" hidden>
+      <label for="chatApiKeyInput">Gemini API Key (tùy chọn):</label>
+      <div class="chat-api-row">
+        <input id="chatApiKeyInput" type="password" placeholder="Dán Gemini API key hoặc để trống dùng AI cục bộ..." autocomplete="off">
+        <button type="button" id="chatApiSave">Lưu</button>
+        <button type="button" id="chatApiClear">Xóa</button>
+      </div>
+      <small id="chatApiHint">Mặc định dùng bộ tư vấn OCOP Đồng Nai cục bộ (không cần API key).</small>
+    </div>
+    <div class="chat-messages" role="log" aria-live="polite" aria-relevant="additions">
+      <div class="chat-message assistant">
+        <span class="chat-avatar" aria-hidden="true">🌿</span>
+        <div class="chat-bubble">
+          <p data-i18n="chat.welcome">Dạ, em là Trợ lý AI OCOP Đồng Nai. Em tư vấn đặc sản theo ngân sách (200k–1tr+), gợi ý điểm bán &amp; lịch trình tham quan nhà vườn, hỗ trợ đặt hàng và soạn mô tả sản phẩm cho nhà vườn/HTX.</p>
+          <div class="chat-intents">
+            <button type="button" data-chat-intent="product" data-i18n="chat.intentProduct">🍊 Đặc sản &amp; Điểm bán</button>
+            <button type="button" data-chat-prompt="Tư vấn combo quà tặng ngân sách 500.000đ">🎁 Quà tặng 500k</button>
+            <button type="button" data-chat-prompt="Gợi ý lịch trình tham quan nhà vườn OCOP Đồng Nai 1 ngày">🗺️ Lịch trình nhà vườn</button>
+            <button type="button" data-chat-prompt="Giúp tôi soạn mô tả sản phẩm OCOP Đồng Nai để đăng bán">✍️ Soạn mô tả SP</button>
+          </div>
+          <p data-i18n="chat.helpPrompt">Anh/chị đang tìm đặc sản theo ngân sách, khu vực nào ở Đồng Nai, hay cần gợi ý lịch trình trải nghiệm ạ?</p>
+          <p class="chat-note" data-i18n="chat.footerNote">Dữ liệu sản phẩm &amp; điểm bán lấy trực tiếp từ danh mục OCOP Đồng Nai. Luôn sẵn sàng tư vấn kể cả khi ngoại tuyến.</p>
+        </div>
+      </div>
+    </div>
+    <footer class="chat-footer">
+      <div class="chat-quickbar">
+        <button class="chat-contact" type="button" data-chat-support data-i18n="chat.contact">👩🏻‍💻 Gặp Admin / CSKH</button>
+        <button type="button" data-chat-prompt="Ngân sách 300.000đ mua gì ở Đồng Nai?">💰 Ngân sách 300k</button>
+        <button type="button" data-chat-prompt="Tìm điểm bán bưởi Tân Triều và cacao Trọng Đức">📍 Điểm bán &amp; Chỉ đường</button>
+        <button type="button" data-chat-prompt="Lịch trình tham quan nhà vườn Đồng Nai">🗺️ Tour nhà vườn</button>
+        <button type="button" data-chat-prompt="Soạn mô tả sản phẩm Bột cacao nguyên chất Trọng Đức">✍️ Soạn mô tả</button>
+        <button type="button" data-chat-intent="order" data-i18n="chat.intentOrder">Hỗ trợ đặt hàng</button>
+      </div>
+      <form class="chat-composer" id="chatbotForm">
+        <input id="chatbotAttachment" type="file" accept="image/*" hidden>
+        <button class="chat-attach" type="button" aria-label="Chọn ảnh" data-i18n-aria="chat.attach">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v13a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 18.5v-13Z"/><circle cx="9" cy="9" r="1.5"/><path d="m5.5 18 4.2-4.2a1.5 1.5 0 0 1 2.1 0l1.7 1.7 1.2-1.2a1.5 1.5 0 0 1 2.1 0l1.7 1.7"/></svg>
+        </button>
+        <label class="chat-sr-only" for="chatbotInput" data-i18n="chat.inputLabel">Nội dung tin nhắn</label>
+        <textarea id="chatbotInput" rows="1" placeholder="Hỏi ngân sách 500k, điểm bán, lịch trình hoặc soạn mô tả..." data-i18n-placeholder="chat.placeholder"></textarea>
+        <button class="chat-voice" type="button" aria-label="Nhập giọng nói" data-i18n-aria="chat.voice">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7"/></svg>
+        </button>
+        <button type="submit" aria-label="Gửi tin nhắn" data-i18n-aria="chat.send">➤</button>
+      </form>
+      <p class="chat-status" id="chatbotStatus" role="status" aria-live="polite"></p>
+    </footer>
+  </section>
+  <div class="cart-backdrop" id="cartBackdrop" hidden>
+    <section class="cart-dialog" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+      <header class="cart-header">
+        <div><h2 id="cartTitle" data-i18n="cart.title">Giỏ hàng của bạn</h2><p id="cartItemCount">0 sản phẩm</p></div>
+        <button id="cartClose" class="cart-close" type="button" aria-label="Đóng giỏ hàng" data-i18n-aria="cart.close">×</button>
+      </header>
+      <div class="cart-content">
+        <div class="cart-empty" id="cartEmpty" hidden data-i18n="cart.empty">Giỏ hàng đang trống.</div>
+        <div class="cart-items" id="cartItems"></div>
+      </div>
+      <footer class="cart-footer">
+        <div class="cart-sum-row"><span data-i18n="cart.subtotal">Tạm tính</span><strong id="cartSubtotal">0 đ</strong></div>
+        <div class="cart-sum-row cart-total"><span data-i18n="cart.total">Tổng tiền hàng</span><strong id="cartTotal">0 đ</strong></div>
+        <p data-i18n="cart.notice">Giỏ hàng được lưu trên thiết bị này. Liên hệ cửa hàng để xác nhận tồn kho, phí vận chuyển và đặt mua.</p>
+        <div class="cart-actions">
+          <button id="cartContinue" type="button" data-i18n="cart.continue">Tiếp tục mua sắm</button>
+          <a href="checkout.html" data-i18n="cart.checkout">Tiến hành thanh toán</a>
+        </div>
+      </footer>
+    </section>
+  </div>
+  <div class="product-detail-backdrop" id="productDetailBackdrop" hidden>
+    <section class="product-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="productDetailTitle">
+      <div class="product-detail-visual product-image" id="detailVisual" role="img"><span class="detail-brand">OCOP SALES</span><div class="art" aria-hidden="true"></div></div>
+      <div class="product-detail-content">
+        <button class="product-detail-close" id="productDetailClose" type="button" aria-label="Đóng">×</button>
+        <span class="detail-province">ĐỒNG NAI · OCOP <span id="detailRating"></span></span>
+        <h2 id="productDetailTitle"></h2>
+        <p class="detail-review">⭐ Chưa có đánh giá</p>
+        <p class="detail-description" id="detailDescription"></p>
+        <p class="detail-note">Thông tin sản phẩm tham khảo từ danh mục OCOP nội bộ. Ảnh minh họa; vui lòng xác nhận quy cách và tồn kho với điểm bán.</p>
+        <strong class="detail-price" id="detailPrice"></strong>
+        <div class="detail-actions">
+          <a href="index.html#store-network">📍 Điểm bán &amp; hồ sơ OCOP</a>
+          <button type="button" id="detailBuy">🚚 Mua ngay</button>
+          <button type="button" id="detailChat">✨ AI tư vấn</button>
+          <button class="detail-cart" type="button" id="detailAddCart">🛒 Thêm vào giỏ hàng</button>
+        </div>
+      </div>
+      <details class="detail-reviews"><summary>Đánh giá và nhận xét <span>Chưa có đánh giá cho sản phẩm này</span></summary></details>
+    </section>
+  </div>
+  <div class="auth-backdrop" id="authBackdrop" hidden>
+    <section class="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <header class="auth-header">
+        <span class="auth-avatar" aria-hidden="true">♟</span>
+        <div class="auth-heading">
+          <span class="auth-kicker" data-i18n="auth.badge">▣ CỔNG KHÁCH HÀNG OCOP</span>
+          <h2 id="authTitle" data-i18n="auth.title">👤 QUẢN LÝ TÀI KHOẢN KHÁCH HÀNG</h2>
+        </div>
+        <button class="auth-close" id="authClose" type="button" aria-label="Đóng" data-i18n-aria="auth.close">×</button>
+      </header>
+      <div class="auth-tabs" id="authTabs" role="tablist" aria-label="Tài khoản" data-i18n-aria="auth.tabs">
+        <button class="active" id="authTabLogin" type="button" role="tab" aria-selected="true" aria-controls="authLoginPanel" data-auth-tab="login" data-i18n="auth.tabLogin">🔑 Đăng Nhập</button>
+        <button id="authTabRegister" type="button" role="tab" aria-selected="false" aria-controls="authRegisterPanel" data-auth-tab="register" data-i18n="auth.tabRegister">📝 Đăng Ký</button>
+      </div>
+      <div class="auth-content">
+        <section class="auth-panel" id="authLoginPanel" role="tabpanel" aria-labelledby="authTabLogin" data-auth-panel="login">
+          <form id="authLoginForm" novalidate>
+            <label for="authLoginAccount" data-i18n="auth.account">Tài khoản (Tên đăng nhập hoặc Số điện thoại) <span>*</span></label>
+            <input id="authLoginAccount" name="account" type="text" autocomplete="username" required placeholder="Ví dụ: khachhang hoặc 0912345678" data-i18n-placeholder="auth.accountPlaceholder">
+            <label for="authLoginPassword" data-i18n="auth.password">Mật khẩu <span>*</span></label>
+            <div class="auth-password-field">
+              <input id="authLoginPassword" name="password" type="password" autocomplete="current-password" required placeholder="Nhập mật khẩu..." data-i18n-placeholder="auth.passwordPlaceholder">
+              <button type="button" data-auth-toggle="authLoginPassword" aria-label="Hiện mật khẩu" data-i18n-aria="auth.showPassword">◉</button>
+            </div>
+            <div class="auth-forgot-row"><button type="button" id="authForgotLink" data-i18n="auth.forgot">Quên mật khẩu?</button></div>
+            <p class="auth-status" id="authLoginStatus" role="status" aria-live="polite"></p>
+            <button class="auth-submit auth-submit-login" type="submit" data-i18n="auth.loginSubmit">↪ ĐĂNG NHẬP NGAY</button>
+          </form>
+          <p class="auth-switch"><span data-i18n="auth.noAccount">Chưa có tài khoản?</span> <button type="button" data-auth-tab-link="register" data-i18n="auth.registerLink">Bấm vào đây để Đăng Ký miễn phí</button></p>
+        </section>
+        <section class="auth-panel" id="authRegisterPanel" role="tabpanel" aria-labelledby="authTabRegister" data-auth-panel="register" hidden>
+          <form id="authRegisterForm" class="auth-register-form" novalidate>
+            <div class="auth-field">
+              <label for="authName" data-i18n="auth.name">Họ và tên <span>*</span></label>
+              <input id="authName" name="name" type="text" autocomplete="name" minlength="2" maxlength="100" required placeholder="Ví dụ: Nguyễn Văn An" data-i18n-placeholder="auth.namePlaceholder">
+            </div>
+            <div class="auth-field">
+              <label for="authUsername" data-i18n="auth.username">Tên tài khoản (Username) <span>*</span></label>
+              <input id="authUsername" name="username" type="text" autocomplete="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9._\-]+" required placeholder="Ví dụ: nguyenvana" data-i18n-placeholder="auth.usernamePlaceholder">
+            </div>
+            <div class="auth-field auth-field-wide">
+              <label for="authPhone" data-i18n="auth.phone">Số điện thoại <span>*</span></label>
+              <input id="authPhone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="Ví dụ: 0912345678" data-i18n-placeholder="auth.phonePlaceholder">
+            </div>
+            <div class="auth-field">
+              <label for="authRegisterPassword" data-i18n="auth.password">Mật khẩu <span>*</span></label>
+              <div class="auth-password-field">
+                <input id="authRegisterPassword" name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="Tối thiểu 8 ký tự..." data-i18n-placeholder="auth.passwordMin">
+                <button type="button" data-auth-toggle="authRegisterPassword" aria-label="Hiện mật khẩu" data-i18n-aria="auth.showPassword">◉</button>
+              </div>
+            </div>
+            <div class="auth-field">
+              <label for="authConfirmPassword" data-i18n="auth.confirmPassword">Nhập lại mật khẩu <span>*</span></label>
+              <div class="auth-password-field">
+                <input id="authConfirmPassword" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="Nhập lại mật khẩu..." data-i18n-placeholder="auth.confirmPlaceholder">
+                <button type="button" data-auth-toggle="authConfirmPassword" aria-label="Hiện mật khẩu" data-i18n-aria="auth.showPassword">◉</button>
+              </div>
+            </div>
+            <p class="auth-status auth-field-wide" id="authRegisterStatus" role="status" aria-live="polite"></p>
+            <button class="auth-submit auth-submit-register auth-field-wide" type="submit" data-i18n="auth.createSubmit">♟ TẠO TÀI KHOẢN</button>
+          </form>
+          <p class="auth-switch"><span data-i18n="auth.haveAccount">Đã có tài khoản?</span> <button type="button" data-auth-tab-link="login" data-i18n="auth.backLogin">Quay lại Đăng Nhập</button></p>
+        </section>
+        <section class="auth-panel auth-recovery-panel" id="authRecoveryPanel" data-auth-panel="forgot" hidden>
+          <h3 data-i18n="auth.recoveryTitle">Quên mật khẩu</h3>
+          <p data-i18n="auth.recoveryIntro">Nhập số điện thoại đã đăng ký để nhận mã xác nhận qua SMS.</p>
+          <form id="authRecoveryForm" novalidate>
+            <label for="authRecoveryPhone" data-i18n="auth.phone">Số điện thoại <span>*</span></label>
+            <input id="authRecoveryPhone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required placeholder="0912345678" data-i18n-placeholder="auth.phonePlaceholder">
+            <button class="auth-code-button" id="authSendCode" type="button" data-i18n="auth.sendCode">Gửi mã xác nhận</button>
+            <label for="authCode" data-i18n="auth.code">Mã xác nhận 6 chữ số <span>*</span></label>
+            <input id="authCode" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="Nhập mã 6 chữ số..." data-i18n-placeholder="auth.codePlaceholder">
+            <label for="authNewPassword" data-i18n="auth.newPassword">Mật khẩu mới <span>*</span></label>
+            <div class="auth-password-field">
+              <input id="authNewPassword" name="newPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="Tối thiểu 8 ký tự..." data-i18n-placeholder="auth.passwordMin">
+              <button type="button" data-auth-toggle="authNewPassword" aria-label="Hiện mật khẩu" data-i18n-aria="auth.showPassword">◉</button>
+            </div>
+            <label for="authNewPasswordConfirm" data-i18n="auth.confirmNewPassword">Nhập lại mật khẩu mới <span>*</span></label>
+            <div class="auth-password-field">
+              <input id="authNewPasswordConfirm" name="confirmPassword" type="password" autocomplete="new-password" minlength="8" required placeholder="Nhập lại mật khẩu mới..." data-i18n-placeholder="auth.confirmNewPlaceholder">
+              <button type="button" data-auth-toggle="authNewPasswordConfirm" aria-label="Hiện mật khẩu" data-i18n-aria="auth.showPassword">◉</button>
+            </div>
+            <p class="auth-status" id="authRecoveryStatus" role="status" aria-live="polite"></p>
+            <button class="auth-submit auth-submit-login" type="submit" data-i18n="auth.resetSubmit">Đặt lại mật khẩu</button>
+          </form>
+          <button class="auth-recovery-back" type="button" data-auth-tab-link="login" data-i18n="auth.backLogin">Quay lại đăng nhập</button>
+        </section>
+        <p class="auth-note" data-i18n="auth.backendNote">Giao diện mẫu chưa kết nối hệ thống xác thực/SMS; thông tin mật khẩu không được lưu.</p>
+      </div>
+    </section>
+  </div>
+  <button class="floating-chat" id="floatingChat" type="button" aria-label="Mở chatbot" data-i18n-aria="shop.openChat">🤖<b>AI</b></button>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="locale.js"></script>
+  <script src="catalog.js"></script>
+  <script src="cart.js"></script>
+  <script src="chatbot.js"></script>
+  <script src="app.js"></script>
+  <script src="auth.js"></script>
+</body>
+</html>
