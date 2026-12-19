@@ -2740,6 +2740,10 @@ app.use((error, req, res, next) => {
 });
 
 app.use('/kpi-site', publicNotFound);
+// Explicitly expose only the public GeoJSON layers used by the interactive maps.
+for (const mapAsset of ['vietnam-provinces.geojson', 'vietnam-islands.geojson']) {
+  app.get('/data/' + mapAsset, (req, res) => res.sendFile(path.join(__dirname, 'data', mapAsset)));
+}
 app.get(['/admin','/admin/'],(req,res)=>res.sendFile(path.join(__dirname,'admin-sales.html')));
 app.use(require('./public-assets').publicAssetGuard(__dirname,{notFound:publicNotFound}));
 app.use(express.static(__dirname, {

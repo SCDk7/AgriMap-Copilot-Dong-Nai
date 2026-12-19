@@ -2869,6 +2869,19 @@
  </div>
  </div>
 
+ <section id="tourism-discovery-panel" class="tourism-discovery-panel" hidden aria-live="polite">
+  <div class="tourism-discovery-heading">
+   <div><p class="tourism-eyebrow">KHÁM PHÁ ĐỊA PHƯƠNG</p><h3 id="tourism-discovery-title">Chọn một tỉnh để xem điểm tham quan</h3></div>
+   <div class="tourism-detail-actions"><button type="button" id="tourism-toggle-boundary" class="tourism-secondary-action">Ranh giới</button><button type="button" id="tourism-toggle-places" class="tourism-secondary-action">Địa điểm</button><button type="button" id="tourism-country-map" class="tourism-secondary-action">← Bản đồ Việt Nam</button></div>
+  </div>
+  <div class="tourism-discovery-toolbar">
+   <label class="sr-only" for="tourism-place-search">Tìm địa điểm</label>
+   <input id="tourism-place-search" type="search" placeholder="Tìm nhà vườn, nông trại, sinh thái..." autocomplete="off">
+   <select id="tourism-place-filter" aria-label="Lọc loại địa điểm"><option value="all">Tất cả loại hình</option><option value="garden">Nhà vườn</option><option value="farm">Nông trại</option><option value="ecotourism">Sinh thái</option><option value="ocop">Điểm OCOP đã duyệt</option></select>
+  </div>
+  <div class="tourism-discovery-layout"><div id="tourism-place-list" class="tourism-place-list"></div><aside class="tourism-itinerary" aria-label="Lịch trình tham quan"><div class="tourism-itinerary-header"><strong>Lịch trình của bạn</strong><button type="button" id="tourism-itinerary-clear">Xóa</button></div><p id="tourism-itinerary-empty" class="tourism-muted">Thêm địa điểm để tạo lịch trình. Khoảng cách đường bộ và chi phí chỉ hiển thị khi có nguồn dữ liệu.</p><ol id="tourism-itinerary-stops" class="tourism-itinerary-stops"></ol><a id="tourism-itinerary-route" class="tourism-route-link" target="_blank" rel="noopener noreferrer" hidden>Mở tuyến trên Google Maps</a></aside></div>
+ </section>
+
  <!-- Thẻ thông tin nhanh điểm bán được chọn -->
  <div id="dong-nai-selected-store-card" class="rounded-xl border border-sky-200 bg-sky-50/80 p-3 text-xs space-y-1.5 transition-all">
  <div class="flex flex-wrap items-center justify-between gap-2">
@@ -7359,6 +7372,7 @@
                         if (typeof renderProvinceStoresPanel === 'function') {
                             renderProvinceStoresPanel(selectedProvince.name);
                         }
+                        if (window.TourismDiscovery?.selectProvince) window.TourismDiscovery.selectProvince(selectedProvince);
                     } else {
                         if (provinceMap) {
                             provinceMap.flyTo([16.0, 107.8], 5.5, { duration: 1.2 });
@@ -7369,6 +7383,7 @@
                         if (typeof renderProvinceStoresPanel === 'function') {
                             renderProvinceStoresPanel(null);
                         }
+                        if (window.TourismDiscovery?.clearProvince) window.TourismDiscovery.clearProvince();
                     }
                 } catch (mapSyncErr) {
                     console.warn('[onProvinceFilterChange] Aux Map/Store sync notice:', mapSyncErr);
@@ -7783,6 +7798,7 @@
                                 });
                             }
                         }).addTo(provinceMap);
+                        window.provinceBoundaryLayer = provinceBoundaryLayer;
                     }
                 } catch (geoErr) {
                     console.log('Local GeoJSON boundary fetch skipped or offline, using satellite direct navigation.');
@@ -8018,6 +8034,7 @@
                 sourceUrl: 'https://nongthon.vietnamtourism.gov.vn/dong-nai-hieu-qua-trong-phat-trien-nong-nghiep-ket-hop-du-lich-sinh-thai/'
             }
         ];
+        window.DONG_NAI_VISITOR_SITES = DONG_NAI_VISITOR_SITES;
         function getApprovedDongNaiMapLocations() {
             const stores = window.OcopStores?.getStoresByProvince?.('Đồng Nai') || [];
             return stores.filter(store => {
@@ -16961,6 +16978,7 @@ function updateCustomerHeaderUI() {
 </div>
 <!-- MODERN SKY-TECH & CLEAN SAPPHIRE (100% COMPLETE OVERHAUL) -->
 <link rel="stylesheet" href="store-directory-light.css?v=c2b4d9c3eb64">
+<link rel="stylesheet" href="tourism-discovery.css?v=9b9e50fefec1">
 <link rel="stylesheet" href="cart-ui.css?v=c7f0d0e48d95">
 <link rel="stylesheet" href="account-center.css?v=d5244b16f1f0">
 <link rel="stylesheet" href="admin-management.css?v=5ca46f2073d2">
@@ -16974,5 +16992,7 @@ function updateCustomerHeaderUI() {
 <script src="ui-branding.js?v=b65638761573"></script>
 <script src="storefront-navigation.js?v=62b5953852f9"></script>
 <script src="storefront-router.js?v=a46822fd01df"></script>
+<script src="tourism-discovery.js?v=c96fed78b66f"></script>
 </body>
 </html>
+
