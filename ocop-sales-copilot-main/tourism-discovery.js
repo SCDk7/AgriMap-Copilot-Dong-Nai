@@ -1,7 +1,7 @@
 (function () {
     'use strict';
 
-    const state = { province: null, places: [], itinerary: [], markers: null, map: null, detailBoundary: null, baseLayer: null, layerControl: null, detailMode: false };
+    const state = { province: null, feature: null, places: [], itinerary: [], markers: null, map: null, detailBoundary: null, detailMask: null, baseLayer: null, layerControl: null, detailMode: false, maskEventsBound: false };
     const els = {};
 
     function text(value) { return String(value || '').trim(); }
@@ -11,6 +11,76 @@
     function validCoordinates(place) {
         return Number.isFinite(Number(place.latitude)) && Number.isFinite(Number(place.longitude)) &&
             Number(place.latitude) >= -90 && Number(place.latitude) <= 90 && Number(place.longitude) >= -180 && Number(place.longitude) <= 180;
+    }
+    function pointInRing(point, ring) {
+        let inside = false;
+        for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+            const xi = Number(ring[i][0]), yi = Number(ring[i][1]);
+            const xj = Number(ring[j][0]), yj = Number(ring[j][1]);
+            const intersects = ((yi > point[1]) !== (yj > point[1])) &&
+                point[0] < ((xj - xi) * (point[1] - yi)) / ((yj - yi) || Number.EPSILON) + xi;
+            if (intersects) inside = !inside;
+        }
+        return inside;
+    }
+    function pointInFeature(place, feature) {
+        const geometry = feature?.geometry;
+        if (!geometry || !validCoordinates(place)) return false;
+        const point = [Number(place.longitude), Number(place.latitude)];
+        const polygons = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.type === 'MultiPolygon' ? geometry.coordinates : [];
+        return polygons.some(polygon => pointInRing(point, polygon[0]) && !polygon.slice(1).some(hole => pointInRing(point, hole)));
+    }
+    function resolveFeature(province) {
+        return window.provinceBoundaryLayer?.toGeoJSON?.().features?.find(item =>
+            item.properties?.id === province.id || normalize(item.properties?.name) === normalize(province.name)) || null;
+    }
+    function updateDetailMask() {
+        if (!state.detailMask || !state.feature || !state.map) return;
+        const size = state.map.getSize();
+        const rings = [];
+        const geometry = state.feature.geometry;
+        const polygons = geometry?.type === 'Polygon' ? [geometry.coordinates] : geometry?.type === 'MultiPolygon' ? geometry.coordinates : [];
+        polygons.forEach(polygon => polygon.forEach(ring => rings.push(ring)));
+        const d = [`M0 0H${size.x}V${size.y}H0Z`];
+        rings.forEach(ring => {
+            ring.forEach((coordinate, index) => {
+                const point = state.map.latLngToContainerPoint([coordinate[1], coordinate[0]]);
+                d.push(`${index ? 'L' : 'M'}${point.x} ${point.y}`);
+            });
+            d.push('Z');
+        });
+        state.detailMask.setAttribute('width', size.x);
+        state.detailMask.setAttribute('height', size.y);
+        state.detailMask.querySelector('path').setAttribute('d', d.join(' '));
+    }
+    function createDetailMask() {
+        if (!state.map || !state.feature) return;
+        if (!state.map.getPane('detailMaskPane')) {
+            const pane = state.map.createPane('detailMaskPane');
+            pane.style.zIndex = '350';
+            pane.style.pointerEvents = 'none';
+        }
+        state.detailMask?.remove();
+        const element = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        element.classList.add('tourism-detail-mask');
+        element.style.position = 'absolute';
+        element.style.inset = '0';
+        element.style.width = '100%';
+        element.style.height = '100%';
+        state.map.getPane('detailMaskPane').appendChild(element);
+        element.setAttribute('preserveAspectRatio', 'none');
+        element.setAttribute('aria-hidden', 'true');
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('fill', '#f8fafc');
+        path.setAttribute('fill-rule', 'evenodd');
+        path.setAttribute('clip-rule', 'evenodd');
+        element.appendChild(path);
+        state.detailMask = element;
+        if (!state.maskEventsBound) {
+            state.map.on('move zoom resize viewreset', updateDetailMask);
+            state.maskEventsBound = true;
+        }
+        updateDetailMask();
     }
     function getApprovedStores(provinceName) {
         const stores = window.OcopStores?.getStoresByProvince?.(provinceName) || [];
@@ -112,7 +182,8 @@
         state.map ||= window.provinceMap;
         if (!state.map || typeof L === 'undefined') return;
         const nationalBoundary = window.provinceBoundaryLayer;
-        const feature = nationalBoundary?.toGeoJSON?.().features?.find(item => item.properties?.id === province.id || normalize(item.properties?.name) === normalize(province.name));
+        const feature = resolveFeature(province);
+        state.feature = feature;
         if (nationalBoundary && state.map.hasLayer(nationalBoundary)) state.map.removeLayer(nationalBoundary);
         if (state.detailBoundary) state.map.removeLayer(state.detailBoundary);
         state.detailBoundary = feature ? L.geoJSON(feature, { style: { color: '#0369a1', weight: 3, fillColor: '#38bdf8', fillOpacity: .16 } }).addTo(state.map) : null;
@@ -122,6 +193,7 @@
             state.baseLayer.addTo(state.map);
         } else if (!state.map.hasLayer(state.baseLayer)) state.baseLayer.addTo(state.map);
         state.detailMode = true;
+        createDetailMask();
         const mapContainer = document.getElementById('province-map');
         mapContainer?.classList.add('is-tourism-detail');
         mapContainer?.setAttribute('aria-label', `Bản đồ chi tiết tỉnh ${province.name}`);
@@ -135,6 +207,7 @@
         if (state.detailBoundary) state.map.fitBounds(state.detailBoundary.getBounds(), { padding: [28, 28], maxZoom: 12, animate: false });
         else state.map.flyTo([16, 107.8], 8, { animate: false });
         state.map.invalidateSize();
+        updateDetailMask();
         rebuildLayerControl();
         updateMapStatus(`Đang xem bản đồ chi tiết ${province.name} · nền OpenStreetMap · marker chỉ thuộc tỉnh đang chọn`);
     }
@@ -146,7 +219,7 @@
         if (!state.map || typeof L === 'undefined') return;
         state.markers?.clearLayers();
         state.markers ||= L.layerGroup().addTo(state.map);
-        getFilteredPlaces().filter(validCoordinates).forEach(place => {
+        getFilteredPlaces().filter(place => validCoordinates(place) && pointInFeature(place, state.feature)).forEach(place => {
             const marker = L.marker([place.latitude, place.longitude]); marker.placeId = place.placeId;
             marker.bindPopup(document.createTextNode(`${place.placeName} · ${place.categoryLabel || ''}`));
             marker.on('click', () => selectPlace(place)); state.markers.addLayer(marker);
@@ -157,13 +230,14 @@
         state.province = province; state.places = getPlaces(province.name); state.map = window.provinceMap || null;
         if (els.panel) els.panel.hidden = false;
         if (els.title) els.title.textContent = `Khám phá ${province.name}`;
-        state.itinerary = []; render(); addMarkers(); enterDetailMap(province);
+        state.itinerary = []; render(); enterDetailMap(province); addMarkers();
     }
     function clearProvince() {
         state.province = null; state.places = []; state.itinerary = []; state.markers?.clearLayers();
         if (state.map && state.detailBoundary) state.map.removeLayer(state.detailBoundary);
+        state.detailMask?.remove();
         if (state.map && window.provinceBoundaryLayer) window.provinceBoundaryLayer.addTo(state.map);
-        state.detailBoundary = null; state.detailMode = false; state.layerControl?.remove(); state.layerControl = null;
+        state.detailBoundary = null; state.detailMask = null; state.feature = null; state.detailMode = false; state.layerControl?.remove(); state.layerControl = null;
         const mapContainer = document.getElementById('province-map');
         mapContainer?.classList.remove('is-tourism-detail');
         mapContainer?.setAttribute('aria-label', 'Bản đồ tương tác các tỉnh, thành phố Việt Nam (63 đơn vị hành chính trước năm 2025)');
@@ -182,6 +256,9 @@
         document.getElementById('tourism-toggle-places')?.addEventListener('click', () => { if (state.markers && state.map) { if (state.map.hasLayer(state.markers)) state.map.removeLayer(state.markers); else state.markers.addTo(state.map); rebuildLayerControl(); } });
         const clear = document.getElementById('tourism-itinerary-clear'); if (clear) clear.addEventListener('click', () => { state.itinerary = []; render(); });
         els.search?.addEventListener('input', () => { renderList(); addMarkers(); }); els.filter?.addEventListener('change', () => { renderList(); addMarkers(); });
+        const syncMask = () => { if (state.detailMode) updateDetailMask(); };
+        window.addEventListener('resize', syncMask);
+        window.provinceMap?.on?.('move zoom resize viewreset', syncMask);
         window.TourismDiscovery = { selectProvince, clearProvince, fitCurrent: fitCurrentMap };
     }
     document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', init) : init();

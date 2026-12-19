@@ -25,4 +25,6 @@
 .tourism-route-link { display: inline-block; color: #0369a1; font-size: .72rem; font-weight: 800; text-decoration: underline; }
 @media (max-width: 720px) { .tourism-discovery-heading { align-items: flex-start; flex-direction: column; } .tourism-discovery-toolbar, .tourism-discovery-layout { grid-template-columns: 1fr; } .tourism-place-list { max-height: none; } }
 #province-map.is-tourism-detail { height: clamp(390px, 62vh, 700px) !important; min-height: 390px !important; }
+.province-map.is-tourism-detail .province-island-inset,
+.province-map.is-tourism-detail .sovereign-island-marker { display: none !important; }
 @media (max-width: 720px) { #province-map.is-tourism-detail { height: 58vh !important; min-height: 330px !important; } .tourism-detail-actions { justify-content: flex-start; } }
