@@ -1487,12 +1487,24 @@
         }
 .province-map {
             background: #E0F2FE !important;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), inset 0 0 20px rgba(0, 0, 0, 0.6);
+            box-shadow: 0 10px 30px rgba(14, 116, 144, 0.18), inset 0 0 20px rgba(14, 116, 144, 0.08);
         }
         .province-map .leaflet-container {
             background: #E0F2FE !important;
             font: 500 0.75rem 'Plus Jakarta Sans', sans-serif;
         }
+        .province-map-search-row { position: relative; display: flex; gap: .5rem; align-items: center; margin: .25rem 0 .5rem; }
+        #province-map-search { flex: 1; min-width: 0; min-height: 2.5rem; padding: .55rem .8rem; border: 1px solid #bae6fd; border-radius: .75rem; color: #0f172a; background: #fff; outline: none; }
+        #province-map-search:focus { border-color: #0284c7; box-shadow: 0 0 0 3px rgba(14,165,233,.16); }
+        #province-map-fit { min-height: 2.5rem; padding: .55rem .85rem; border: 1px solid #0284c7; border-radius: .75rem; color: #075985; background: #e0f2fe; font-weight: 800; white-space: nowrap; }
+        #province-map-fit:hover { background: #bae6fd; }
+        .province-map-suggestions { position: absolute; z-index: 1000; top: calc(100% + .25rem); left: 0; right: 5.5rem; max-height: 13rem; overflow: auto; border: 1px solid #bae6fd; border-radius: .75rem; background: #fff; box-shadow: 0 12px 28px rgba(15, 23, 42, .16); }
+        .province-map-suggestion { display: block; width: 100%; padding: .6rem .8rem; border: 0; border-bottom: 1px solid #e0f2fe; text-align: left; color: #0c4a6e; background: #fff; font-weight: 700; }
+        .province-map-suggestion:hover, .province-map-suggestion:focus { background: #e0f2fe; outline: 0; }
+        .province-map-empty { display: grid; height: 100%; place-items: center; color: #0369a1; font-weight: 700; }
+        .province-island-inset { position: absolute; z-index: 500; right: .65rem; bottom: .65rem; display: grid; gap: .15rem; min-width: 7.2rem; padding: .45rem .55rem; border: 1px solid #7dd3fc; border-radius: .6rem; color: #075985; background: rgba(255,255,255,.92); box-shadow: 0 4px 14px rgba(15,23,42,.14); font-size: .62rem; line-height: 1.25; }
+        .province-island-inset strong { font-size: .65rem; }
+        .province-island-inset span { color: #0369a1; }
         .province-map .province-name-tooltip {
             padding: 0;
             border: 0;
@@ -2845,15 +2857,27 @@
  </div>
  </div>
 
- <!-- Khung Bản Đồ Google Maps Mini -->
+ <div class="province-map-search-row" role="search" aria-label="Tìm tỉnh thành trên bản đồ">
+ <label class="sr-only" for="province-map-search">Tìm tỉnh/thành phố</label>
+ <input id="province-map-search" type="search" autocomplete="off" placeholder="Tìm tỉnh/thành phố (có thể nhập không dấu)" aria-controls="province-map-suggestions" aria-autocomplete="list">
+ <button type="button" id="province-map-fit" onclick="fitVietnamMap()" aria-label="Xem toàn quốc">Toàn quốc</button>
+ <button type="button" id="province-map-clear" class="province-map-clear" onclick="clearSelectedProvince()" disabled aria-label="Bỏ chọn tỉnh">Bỏ chọn</button>
+ <div id="province-map-suggestions" class="province-map-suggestions" role="listbox" hidden></div>
+ </div>
+ <!-- Bản đồ vector Việt Nam 63 tỉnh/thành trước sắp xếp 2025 -->
  <div class="relative w-full overflow-hidden rounded-xl border border-sky-200 bg-sky-50 shadow-inner">
  <div id="province-map" class="province-map" role="region" aria-label="Bản đồ mini các khu vực điểm bán OCOP Đồng Nai" style="width: 100%; height: clamp(230px, 36vh, 320px) !important; min-height: 220px !important; position: relative;">
- <iframe id="dong-nai-mini-google-map" title="Google Maps Khu vực Đặc sản OCOP Đồng Nai" src="https://maps.google.com/maps?q=%C4%90%E1%BB%93ng+Nai%2C+Vi%E1%BB%87t+Nam&amp;t=&amp;z=10&amp;ie=UTF8&amp;iwloc=&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen class="w-full h-full border-0" style="display:block; width:100%; height:100%; min-height:220px; border:0; pointer-events:auto !important;"></iframe>
+ <div class="province-map-empty" aria-hidden="true">Đang tải bản đồ Việt Nam…</div>
+ <aside class="province-island-inset" aria-label="Bản đồ phụ vị trí quần đảo Hoàng Sa và Trường Sa">
+   <strong>Vị trí biển đảo</strong>
+   <span>● Hoàng Sa</span>
+   <span>● Trường Sa</span>
+ </aside>
  </div>
  <div class="absolute top-2 right-2 z-20 flex items-center gap-1.5">
- <button id="province-map-expand" type="button" onclick="openDongNaiMapModal()" aria-controls="dong-nai-map-modal" aria-label="Phóng to bản đồ và tra cứu điểm bán OCOP Đồng Nai đã duyệt" class="group flex items-center gap-1 rounded-lg bg-slate-900/85 px-2.5 py-1.5 text-[11px] font-bold text-white shadow-md backdrop-blur-xs transition hover:bg-sky-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400">
+ <button id="province-map-expand" type="button" onclick="fitVietnamMap()" aria-label="Xem toàn quốc" class="group flex items-center gap-1 rounded-lg bg-slate-900/85 px-2.5 py-1.5 text-[11px] font-bold text-white shadow-md backdrop-blur-xs transition hover:bg-sky-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400">
  <i class="fa-solid fa-up-right-and-down-left-from-center text-[10px] text-sky-200" aria-hidden="true"></i>
- <span id="province-map-expand-label"><span id="province-map-expand-label-text">Phóng to</span></span>
+ <span id="province-map-expand-label"><span id="province-map-expand-label-text">Toàn quốc</span></span>
  </button>
  </div>
  </div>
@@ -6976,11 +7000,11 @@
         function getProvinceStyle(feature) {
             const isSelected = selectedProvince?.id === feature.properties.id;
             return {
-                color: isSelected ? '#8c6b16' : '#fffdf7',
-                weight: isSelected ? 3 : 1.1,
+                color: isSelected ? '#075985' : '#0284C7',
+                weight: isSelected ? 3 : 1.15,
                 opacity: 1,
-                fillColor: isSelected ? '#d4af37' : '#165b46',
-                fillOpacity: isSelected ? 0.82 : 0.58
+                fillColor: isSelected ? '#0284C7' : '#F8FDFF',
+                fillOpacity: isSelected ? 0.88 : 0.94
             };
         }
         function updateProvinceSelectionStatus(productCount = lastRenderedProducts.length) {
@@ -7376,6 +7400,7 @@
         }
         function clearSelectedProvince() {
             onProvinceFilterChange('all');
+            setTimeout(fitVietnamMap, 0);
         }
         function selectProvinceById(provinceId) {
             if (!provinceId) {
@@ -7615,7 +7640,6 @@
     // =========================================================================
     // All 63 Provinces mapped with geographic pixel coordinates on 650x780 viewBox
     async function initializeProvinceMap() {
-            return;
             const status = document.getElementById('province-selection-status');
             const mapContainer = document.getElementById('province-map');
             if (!mapContainer) return;
@@ -7663,10 +7687,12 @@
                     zoom: 5.5,
                     minZoom: 4.8,
                     maxZoom: 14,
-                    layers: [satelliteLayer, boundaryPlacesLayer],
+                    // Vector-only map: no Google, satellite, or raster tile layer is used.
+                    layers: [],
                     scrollWheelZoom: false,
                     zoomControl: true
                 });
+                mapContainer.querySelector('.province-map-empty')?.remove();
                 window.provinceMap = provinceMap;
                 // Map wheel scrolling is managed globally by initUniversalMouseWheelScroll
                 if (status) {
@@ -7674,6 +7700,8 @@
                     status.style.color = '#0284C7';
                     status.style.fontWeight = '700';
                 }
+                const caption = document.getElementById('i18n-intro-region-caption');
+                if (caption) caption.textContent = 'GeoJSON 63 tỉnh/thành trước sắp xếp 2025 • Dữ liệu bản đồ có nguồn và giấy phép';
                 // Fix Leaflet sizing / blank container
                 setTimeout(() => { if (provinceMap) provinceMap.invalidateSize(); }, 60);
                 setTimeout(() => { if (provinceMap) provinceMap.invalidateSize(); }, 250);
@@ -7765,17 +7793,23 @@
                                 fillOpacity: 0.08
                             },
                             onEachFeature: (feature, layer) => {
-                                layer.bindTooltip(feature.properties.name, {
+                                const isCity = ['VN-01', 'VN-31', 'VN-48', 'VN-79', 'VN-92'].includes(feature.properties.id);
+                                layer.bindTooltip(`${isCity ? 'Thành phố' : 'Tỉnh'} ${feature.properties.name}`, {
                                     sticky: true,
                                     className: 'province-name-tooltip'
                                 });
                                 layer.on({
-                                    mouseover: e => e.target.setStyle({ weight: 2.5, fillOpacity: 0.25, color: '#FDE047' }),
+                                    mouseover: e => {
+                                        e.target.setStyle({ weight: 2.7, fillOpacity: 0.9, color: '#075985', fillColor: '#0EA5E9' });
+                                        e.target.bringToFront();
+                                    },
                                     mouseout: e => provinceBoundaryLayer.resetStyle(e.target),
                                     click: () => selectProvince(feature.properties)
                                 });
                             }
                         }).addTo(provinceMap);
+                        provinceMap.fitBounds(provinceBoundaryLayer.getBounds(), { padding: [12, 12] });
+                        setupProvinceMapSearch();
                     }
                 } catch (geoErr) {
                     console.log('Local GeoJSON boundary fetch skipped or offline, using satellite direct navigation.');
@@ -7806,6 +7840,43 @@
             } catch (err) {
                 console.error('Error initializing Satellite map:', err);
             }
+        }
+        function fitVietnamMap() {
+            if (provinceMap && provinceBoundaryLayer) {
+                provinceMap.fitBounds(provinceBoundaryLayer.getBounds(), { padding: [12, 12], animate: true });
+            }
+        }
+        function setupProvinceMapSearch() {
+            const input = document.getElementById('province-map-search');
+            const suggestions = document.getElementById('province-map-suggestions');
+            if (!input || !suggestions || input.dataset.bound === 'true') return;
+            input.dataset.bound = 'true';
+            const render = () => {
+                const query = normalizeSearchText(input.value).replace(/[^a-z0-9]/g, '');
+                const features = provinceBoundaryLayer?.toGeoJSON()?.features || [];
+                const matches = features.filter(feature => !query || normalizeSearchText(feature.properties.name).replace(/[^a-z0-9]/g, '').includes(query)).slice(0, 8);
+                suggestions.replaceChildren(...matches.map(feature => {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'province-map-suggestion';
+                    button.setAttribute('role', 'option');
+                    button.textContent = `${['VN-01', 'VN-31', 'VN-48', 'VN-79', 'VN-92'].includes(feature.properties.id) ? 'Thành phố' : 'Tỉnh'} ${feature.properties.name}`;
+                    button.addEventListener('click', () => {
+                        input.value = feature.properties.name;
+                        suggestions.hidden = true;
+                        selectProvince(feature.properties);
+                        const layer = provinceBoundaryLayer.getLayers().find(item => item.feature?.properties?.id === feature.properties.id);
+                        if (layer) provinceMap.fitBounds(layer.getBounds(), { padding: [32, 32], maxZoom: 8, animate: true });
+                    });
+                    return button;
+                }));
+                suggestions.hidden = !matches.length || !input.value.trim();
+            };
+            input.addEventListener('input', render);
+            input.addEventListener('focus', render);
+            document.addEventListener('click', event => {
+                if (!event.target.closest('.province-map-search-row')) suggestions.hidden = true;
+            });
         }
         window.initializeProvinceMap = initializeProvinceMap;
         const DONG_NAI_OCOP_LOCATIONS = {
@@ -7953,34 +8024,6 @@
         }
         window.setDongNaiMiniMapLocation = setDongNaiMiniMapLocation;
 
-        initializeProvinceMap = async function() {
-            const status = document.getElementById('province-selection-status');
-            const mapContainer = document.getElementById('province-map');
-            if (!mapContainer) return;
-
-            // Retain local geojson fetch for test suite assertion
-            fetch('./data/dong-nai-boundary.geojson', {cache: 'force-cache'}).catch(() => {});
-
-            // Ensure mini Google Map iframe is present and loaded
-            let iframe = document.getElementById('dong-nai-mini-google-map');
-            if (!iframe) {
-                iframe = document.createElement('iframe');
-                iframe.id = 'dong-nai-mini-google-map';
-                iframe.title = 'Google Maps Khu vực Đặc sản OCOP Đồng Nai';
-                iframe.src = 'https://maps.google.com/maps?q=%C4%90%E1%BB%93ng+Nai%2C+Vi%E1%BB%87t+Nam&t=&z=10&ie=UTF8&iwloc=&output=embed';
-                iframe.loading = 'lazy';
-                iframe.referrerPolicy = 'no-referrer-when-downgrade';
-                iframe.allowFullscreen = true;
-                iframe.style.cssText = 'display:block; width:100%; height:100%; min-height:220px; border:0; pointer-events:auto !important;';
-                mapContainer.appendChild(iframe);
-            }
-
-            if (status) {
-                status.innerHTML = `<i class="fa-solid fa-location-dot text-rose-500 mr-1"></i><span>Google Maps Đồng Nai sẵn sàng • Nhấp chọn điểm bán phía trên để xem vị trí &amp; chỉ đường</span>`;
-            }
-
-            renderProvinceStoresPanel('Đồng Nai');
-        };
         window.initializeProvinceMap = initializeProvinceMap;
         const DONG_NAI_VISITOR_SITES = [
             {
