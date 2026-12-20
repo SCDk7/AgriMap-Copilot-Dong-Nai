@@ -1,9 +1,16 @@
 (function(root){
     'use strict';
+    function getProvinceRegistry(){
+        if(typeof module==='object'&&module.exports)return require('./nationwide-config.js');
+        return root.OCOPProvinceRegistry||null;
+    }
     function regionalAdviceMessage(products,intent,language='vi') {
         if (!intent.exactRegion || !intent.isStoreLookup || !products.length || intent.isComplaint || intent.isCSKH || intent.requiredClarification) return null;
         const en=language==='en';
-        const selected=products.filter(product=>product.region===intent.exactRegion).slice(0,3);
+        const registry=getProvinceRegistry();
+        const selected=registry
+            ? products.filter(product=>registry.productBelongsToProvince(product,intent.exactRegion)).slice(0,3)
+            : [];
         if(!selected.length)return null;
         const intro=en
             ? `For specialties from ${intent.exactRegion}, here are ${selected.length} options in the shop catalogue. Prices below are reference prices:`
@@ -15,7 +22,11 @@
         const normalized=value=>String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/\s+/g,' ').trim();
         const reference=directory?.REFERENCE_STORE_MAP?.[product.id];
         const approved=reference?.approved===true || reference?.approvalStatus==='approved' || reference?.verificationStatus==='approved';
-        const matches=approved && reference && normalized(reference.productName)===normalized(product.name) && normalized(reference.region)===normalized(product.region);
+        const registry=getProvinceRegistry();
+        const productProvince=registry?.resolveProductProvince(product);
+        const referenceProvince=registry?.resolveProvince(reference?.region);
+        const sameProvince=productProvince?.status==='MATCHED'&&referenceProvince?.status==='MATCHED'&&productProvince.provinceId===referenceProvince.provinceId;
+        const matches=approved && reference && normalized(reference.productName)===normalized(product.name) && sameProvince;
         if(matches && reference.primaryStore?.address){
             return {productId:product.id,productName:product.name,type:'shop_directory',name:reference.primaryStore.name,address:reference.primaryStore.address,
                 mapUrl:''};

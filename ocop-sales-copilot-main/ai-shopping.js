@@ -2,6 +2,10 @@
   'use strict';
   const normalizeComboSpelling = text => String(text || '').replace(/\bcom\s*[,._-]+\s*bo\b/gi, 'combo');
   const normalize = text => normalizeComboSpelling(text).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').trim();
+  function getProvinceRegistry() {
+    if (typeof module === 'object' && module.exports) return require('./nationwide-config.js');
+    return root.OCOPProvinceRegistry || null;
+  }
   function money(value, unit) {
     const number = Number(value.replace(/[.,](?=\d{3}(?:\D|$))/g, '').replace(',', '.'));
     return Math.round(number * (/^(trieu|tr|m)$/.test(unit) ? 1000000 : /^(k|nghin|ngan)$/.test(unit) ? 1000 : 1));
@@ -86,24 +90,24 @@
       return rx.test(padded);
     });
   }
-  const regions = {
-    'Tây Nguyên': ['gia lai', 'dak lak', 'dak nong', 'lam dong', 'kon tum'],
-    'Tây Bắc': ['ha giang', 'lao cai', 'son la', 'dien bien', 'lai chau', 'yen bai', 'hoa binh'],
-    'Miền Tây': ['kien giang', 'ben tre', 'ca mau', 'an giang', 'long an', 'soc trang', 'hau giang', 'can tho', 'dong thap', 'bac lieu', 'tra vinh', 'vinh long', 'tien giang'],
-    'Miền Trung': ['quang nam', 'quang ngai', 'thua thien hue', 'hue', 'quang tri', 'da nang', 'binh dinh', 'phu yen', 'khanh hoa', 'ninh thuan', 'nghe an', 'ha tinh', 'quang binh', 'thanh hoa'],
-    'Miền Bắc': ['ha noi', 'ha giang', 'thai nguyen', 'quang ninh', 'lao cai', 'nam dinh', 'bac giang', 'hung yen', 'yen bai', 'tuyen quang', 'vinh phuc', 'ninh binh', 'bac kan', 'cao bang', 'lang son', 'phu tho', 'son la', 'dien bien', 'lai chau', 'hoa binh', 'ha nam', 'hai duong', 'hai phong', 'thai binh']
-  };
-  regions['Miền Nam'] = ['binh phuoc','binh duong','dong nai','tay ninh','ba ria vung tau','ho chi minh',...regions['Miền Tây']];
-  regions['Miền Bắc'].push('bac ninh');
-  regions['Miền Trung'].push('binh thuan');
   function regionMatches(product, intent) {
-    const key = value => normalize(value).replace(/[^a-z0-9]/g, '').replace(/^(thanhpho|tp)/, '');
-    const province = key(product.region);
     if (intent.isAllProvinces) return true;
-    if (intent.exactRegions?.length) return intent.exactRegions.some(region => province === key(region));
-    if (intent.exactRegion) return province === key(intent.exactRegion);
-    if (intent.regionKeyword === 'Miền Nam' && product.macroRegion) return product.macroRegion === 'nam';
-    return !intent.regionKeyword || (regions[intent.regionKeyword] || []).some(value => key(value) === province);
+    const registry = getProvinceRegistry();
+    if (!registry) return !intent.exactRegions?.length && !intent.exactRegion && !intent.regionKeyword;
+    const productProvince = registry.resolveProductProvince(product);
+    if (productProvince.status !== 'MATCHED') return !intent.exactRegions?.length && !intent.exactRegion && !intent.regionKeyword;
+    const exactProvinces = intent.exactRegions?.length ? intent.exactRegions : intent.exactRegion ? [intent.exactRegion] : [];
+    if (exactProvinces.length) {
+      const selectedIds = exactProvinces.map(name => registry.resolveProvince(name))
+        .filter(result => result.status === 'MATCHED')
+        .map(result => result.provinceId);
+      if (!selectedIds.includes(productProvince.provinceId)) return false;
+    }
+    if (intent.regionKeyword) {
+      const region = registry.resolveRegionQuery(intent.regionKeyword);
+      if (region.status !== 'MATCHED' || !region.provinceIds.includes(productProvince.provinceId)) return false;
+    }
+    return true;
   }
   function analyze(text, products) {
     const q = normalize(text);
@@ -117,12 +121,13 @@
       .replace(/\b(?:tra\s+(?:cuu|loi|gop|hang|lai|phi|don)|(?:kiem|dieu)\s+tra)\b/g, ' ');
     const categories = [['trà', /\b(tra|che|tea)\b/], ['cà phê', /ca phe|coffee/], ['mật ong', /mat ong|honey/], ['bánh', /banh|keo|snack/], ['yến', /yen sao|to yen/], ['gạo', /gao|rice/], ['sâm', /\b(sam|ginseng)\b/], ['tỏi', isGarlic ? /\b(toi|garlic)\b/ : /(?!)/], ['nước mắm', /nuoc mam|fish sauce/], ['hạt', /hat dieu|hat mac ca|mac ca|cashew|macadamia/]];
     const isAllProvinces = /(tat ca|tat ca cac tinh|tat ca tinh|toan quoc|63 tinh|xuyen viet|bac trung nam|3 mien|ba mien|lien tinh|nhieu tinh|cac tinh thanh|gom tinh|gom cac tinh|gom het)/.test(q);
-    const allProvinces = [...new Set(products.map(p => p.region).filter(Boolean))].sort((a, b) => b.length - a.length);
-    const exactRegions = allProvinces.filter(r => {
-      const nr = normalize(r);
-      return nr.length >= 3 && q.includes(nr);
-    });
+    const registry = getProvinceRegistry();
+    const provinceMentions = registry?.findProvinceMentions(text);
+    const exactRegions = provinceMentions?.status === 'MATCHED'
+      ? provinceMentions.provinces.map(province => province.canonicalName)
+      : [];
     const exactRegion = exactRegions[0] || null;
+    const regionMentions = !isAllProvinces && exactRegions.length === 0 ? registry?.findRegionMentions(text) : null;
     return { ...budget(text), ...preferences(text), ...itemCount(text), rawText: text,
       isCombo: /combo|bo qua|gio qua|set qua|gift set|bundle/.test(q),
       isGift: /qua|bieu|tang|gift/.test(q),
@@ -137,7 +142,7 @@
       exactRegion,
       isVoucher, isOrderGuide,
       categoryOrKeyword: isOrderGuide ? null : (categories.find(([, pattern]) => pattern.test(productQuery))?.[0] || null),
-      regionKeyword: Object.keys(regions).find(region => q.includes(normalize(region))) || null,
+      regionKeyword: regionMentions?.status === 'MATCHED' ? regionMentions.canonicalName : null,
       minStars: /5\s*sao|5\s*star/.test(q) ? 5 : /4\s*sao|4\s*star/.test(q) ? 4 : null };
   }
   function resolve(messages, products, extract = analyze) {

@@ -36,12 +36,12 @@ function composeDataReply(products, intent, language, wikiSources = [], intentPr
     message: en ? 'There is no approved voucher information in the internal data right now.' : 'Dạ, hiện chưa có thông tin mã ưu đãi được duyệt trong dữ liệu nội bộ ạ.',
     productIds: []
   };
-  else if (intent.isOrderGuide) reply = {message:en ? 'Choose a Đồng Nai product, add it to your cart, and complete the delivery details at checkout. The seller confirms the order.' : 'Dạ, anh/chị chọn sản phẩm Đồng Nai, thêm vào giỏ rồi điền thông tin nhận hàng ở bước thanh toán. Người bán sẽ xác nhận đơn ạ.',productIds:[]};
+  else if (intent.isOrderGuide) reply = {message:en ? 'Choose an OCOP product from the nationwide catalogue, add it to your cart, and complete the delivery details at checkout. The seller confirms the order.' : 'Dạ, anh/chị chọn sản phẩm OCOP trong danh mục toàn quốc, thêm vào giỏ rồi điền thông tin nhận hàng ở bước thanh toán. Người bán sẽ xác nhận đơn ạ.',productIds:[]};
   else if (intent.isShipping) reply = {message:en ? 'Please provide your delivery location and the items you wish to order so staff can confirm the shipping fee and delivery time.' : 'Anh/chị cho biết địa chỉ nhận hàng và món muốn đặt để nhân viên xác nhận phí vận chuyển và thời gian giao nhé.',productIds:[]};
   else if (intent.isStoreLookup && !hasProductIntent) reply = {
     message: en
-      ? 'I can only provide approved Đồng Nai store-directory information. There are currently no approved store entries to share.'
-      : 'Dạ, trợ lý chỉ dùng danh bạ điểm bán Đồng Nai đã được duyệt. Hiện chưa có điểm bán được duyệt để cung cấp.',
+      ? 'I can only provide approved store-directory information from the nationwide directory. There are currently no approved store entries to share.'
+      : 'Dạ, trợ lý chỉ dùng danh bạ điểm bán đã được duyệt trong phạm vi toàn quốc. Hiện chưa có điểm bán được duyệt để cung cấp.',
     productIds: []
   };
   else if (intent.hasVerifiedCombo) reply = shopping.replyOptions(intent.comboPlans || [],intent,language);

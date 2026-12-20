@@ -3,6 +3,20 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const shopping = require('./ai-shopping');
+const Nationwide = require('./nationwide-config');
+
+function loadServerIntentHelpers(context, includeFilter = false) {
+  const source = fs.readFileSync('server.js', 'utf8');
+  context.Nationwide = Nationwide;
+  context.normalizeCatalogTerm = shopping.normalize;
+  context.expandChatShorthand = text => text;
+  const start = source.indexOf('const CATALOG_QUERY_STOP_WORDS');
+  const end = source.indexOf(includeFilter ? 'function buildAIServiceUnavailable' : 'function filterProductsByIntent');
+  vm.createContext(context);
+  vm.runInContext(source.slice(start, end), context);
+  return context;
+}
+
 test('change-budget chip asks for a new amount and preserves Dong Nai on the next turn',()=>{
  const products=require('./data').PRODUCTS;
  const history=[{role:'user',text:'combo quà biếu đối tác dưới 300k chỉ chọn sản phẩm Đồng Nai'},{role:'assistant',text:'Chưa tìm được combo phù hợp.'},{role:'user',text:'Đổi ngân sách'}];
@@ -89,11 +103,7 @@ test('strict item limits differ from inclusive bounds and never become a money b
 
 test('Tây Nguyên screenshot works on both server and browser and respects follow-ups', () => {
   const products = require('./data.js').PRODUCTS;
-  const source = fs.readFileSync('server.js', 'utf8');
-  const context = { normalizeCatalogTerm: shopping.normalize, expandChatShorthand: text => text };
-  vm.createContext(context);
-  vm.runInContext(source.slice(source.indexOf('function extractSearchIntents('), source.indexOf('const REGION_PROVINCES =')), context);
-  vm.runInContext(source.slice(source.indexOf('const REGION_PROVINCES ='), source.indexOf('function buildAIServiceUnavailable')), context);
+  const context = loadServerIntentHelpers({}, true);
   for (const extract of [shopping.analyze, context.extractSearchIntents]) {
     const history = [{ role: 'user', text: 'tôi muốn tìm kiếm combo ở tây nguyên tài chính 4tr' }];
     let intent = shopping.resolve(history, products, extract);
@@ -118,7 +128,7 @@ test('Tây Nguyên screenshot works on both server and browser and respects foll
     assert(plan.items.every(p => shopping.regionMatches(p, intent)));
     history.push({ role: 'user', text: 'chuyển sang miền Tây' });
     intent = shopping.resolve(history, products, extract);
-    assert.equal(intent.regionKeyword, 'Miền Tây');
+    assert.equal(intent.regionKeyword, 'Đồng bằng sông Cửu Long');
     assert.equal(intent.maxPrice, 2000000);
   }
   assert.equal(context.extractSearchIntents('tôi muốn mua tỏi đen', products).categoryOrKeyword, 'tỏi');
@@ -226,7 +236,7 @@ test('a single item must not displace a valid multi-item combo at the same total
 test('high-value screenshot ranks by catalogue price instead of matching cao or Quang Tri', () => {
   const {PRODUCTS}=require('./data');
   const source=fs.readFileSync('server.js','utf8');
-  const context={AIShopping:shopping,expandChatShorthand:text=>text,getRestrictedTopicReply:()=>null,aiWebsiteCatalog:null};
+  const context={AIShopping:shopping,expandChatShorthand:text=>text,getRestrictedTopicReply:()=>null,aiWebsiteCatalog:null,Nationwide};
   vm.createContext(context);
   vm.runInContext(source.slice(source.indexOf('function normalizeCatalogTerm'),source.indexOf('function validateAIImage')),context);
   const query='mình muốn tìm kiếm một số món có giá trị cao';
@@ -261,12 +271,27 @@ test('high-value screenshot ranks by catalogue price instead of matching cao or 
 
 test('server filters do not silently discard an impossible constraint', () => {
   const source = fs.readFileSync('server.js', 'utf8');
-  const context = { normalizeCatalogTerm: shopping.normalize, findDirectCatalogMatches: () => [] };
-  vm.createContext(context);
-  vm.runInContext(source.slice(source.indexOf('const REGION_PROVINCES ='), source.indexOf('function buildAIServiceUnavailable')), context);
+  const context = loadServerIntentHelpers({ findDirectCatalogMatches: () => [] }, true);
   const products = [{ id: 1, name: 'Trà', region: 'Hà Giang', price: 680000, stars: 5 }];
   const intent = { exactRegion: 'Hà Giang', maxPrice: 500000, minStars: null, isCombo: true };
   assert.equal(context.filterProductsByIntent(products, intent).length, 0);
+});
+
+test('a specific product match is retained before conflicting geographic filters', () => {
+  const products = require('./data.js').PRODUCTS;
+  const product = products.find(item => item.region === 'Hà Giang');
+  const context = loadServerIntentHelpers({}, true);
+  const filtered = context.filterProductsByIntent(products, {
+    rawText: product.name,
+    exactRegion: 'Bình Dương',
+    exactRegions: ['Bình Dương'],
+    regionKeyword: 'Miền Nam',
+    maxPrice: null,
+    minStars: null,
+    isCombo: false,
+    pricePreference: null
+  });
+  assert.deepEqual(filtered.map(item => item.id), [product.id]);
 });
 
 test('screenshot request returns exactly four items for five million', () => {
@@ -322,9 +347,7 @@ test('written counts and product exclusions are respected across follow-ups', ()
 
 test('server reads corrections as instructions rather than product names', () => {
   const source = fs.readFileSync('server.js', 'utf8');
-  const context = { normalizeCatalogTerm: shopping.normalize, expandChatShorthand: text => text };
-  vm.createContext(context);
-  vm.runInContext(source.slice(source.indexOf('function extractSearchIntents('), source.indexOf('const REGION_PROVINCES =')), context);
+  const context = loadServerIntentHelpers({});
   assert.equal(context.extractSearchIntents('đổi thành 6 món giá 3tr', []).categoryOrKeyword, null);
   assert.equal(context.extractSearchIntents('quà tặng bố mẹ', []).categoryOrKeyword, null);
   const history = [{ role: 'user', text: 'combo 4 món giá 5tr' }, { role: 'user', text: 'đổi thành 6 món giá 3tr' }, { role: 'user', text: 'không lấy rượu' }];
@@ -378,9 +401,7 @@ test('vegetarian combo automatically excludes meat and seafood items', () => {
 
 test('sommelier comparative analysis and occasion gift intent extraction from server', () => {
   const source = fs.readFileSync('server.js', 'utf8');
-  const context = { normalizeCatalogTerm: shopping.normalize, expandChatShorthand: text => text };
-  vm.createContext(context);
-  vm.runInContext(source.slice(source.indexOf('function extractSearchIntents('), source.indexOf('const REGION_PROVINCES =')), context);
+  const context = loadServerIntentHelpers({});
 
   // 1. Comparison intent
   const teaComp = context.extractSearchIntents('Trà Shan Tuyết khác gì trà Tân Cương?', []);
@@ -414,10 +435,7 @@ test('sommelier comparative analysis and occasion gift intent extraction from se
 });
 
 test('maximum budgets and Vietnamese pronouns do not request garlic', () => {
-  const source=fs.readFileSync('server.js','utf8');
-  const context={normalizeCatalogTerm:shopping.normalize,expandChatShorthand:text=>text};
-  vm.createContext(context);
-  vm.runInContext(source.slice(source.indexOf('function extractSearchIntents('),source.indexOf('const REGION_PROVINCES =')),context);
+  const context=loadServerIntentHelpers({});
   for(const analyze of [shopping.analyze,context.extractSearchIntents]) {
   for (const text of ['Gợi ý 3 combo đặc sản ngân sách tối đa 6 triệu đồng', 'Cho tôi combo 6 triệu', 'Combo tối thiểu 2 triệu']) {
     assert.equal(analyze(text, []).categoryOrKeyword, null);

@@ -2,9 +2,9 @@
     'use strict';
     const analyzer=typeof module==='object'&&module.exports?require('./ai-request-analysis'):root.OCOPRequestAnalysis;
     const profile=typeof module==='object'&&module.exports?require('./ocop-assistant-profile'):root.OCOPAssistantProfile;
-    const onlyDongNaiProducts=products=>Array.isArray(products)?products.filter(product=>String(product?.region||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').replace(/\s+/g,' ').trim().toLowerCase()==='dong nai'):[];
+    const copyCatalogueProducts=products=>Array.isArray(products)?products.slice():[];
     function imageUnavailableReply(language='vi',query='',products=[],history=[],imageEvidence=null) {
-        products=onlyDongNaiProducts(products);
+        products=copyCatalogueProducts(products);
         const analysis=analyzer.analyzeCustomerRequest([...history,{role:'user',text:query}],products,{language,hasImages:true});
         const messages={
             vi:'Dạ, em chưa nhận diện được ảnh. Quý khách có thể mô tả chi tiết sản phẩm hoặc cho em tên sản phẩm ạ?',
@@ -18,7 +18,7 @@
     }
     function catalogReply(query,products,language='vi',history=[]){
         const catalogueProducts=Array.isArray(products)?products.slice():[];
-        products=onlyDongNaiProducts(catalogueProducts);
+        products=copyCatalogueProducts(catalogueProducts);
         const questionGuide=typeof module==='object'&&module.exports?require('./customer-question-guide'):root.OCOPCustomerQuestionGuide;
         const generalCompliance=!questionGuide?.findProduct(query,products)&&questionGuide?.answerGeneralCompliance(query,language);
         if(generalCompliance)return profile.completeReply({...generalCompliance,localFallback:true,aiProvider:'local_catalog'},language);
@@ -28,13 +28,13 @@
     }
     function catalogReplyAfterAnalysis(query,products,language,history,analysis,catalogueProducts){
         const intent=analysis.intent;
-        const storeDirectoryReply=()=>({message:language==='en'?'I can only provide approved Đồng Nai store-directory information. There are currently no approved store entries to share.':'Dạ, trợ lý chỉ dùng danh bạ điểm bán Đồng Nai đã được duyệt. Hiện chưa có điểm bán được duyệt để cung cấp.',productIds:[],suggested_products:[],combos:[],dynamic_chips:[],localFallback:true,aiProvider:'local_catalog'});
+        const storeDirectoryReply=()=>({message:language==='en'?'I can only provide approved nationwide store-directory information. There are currently no approved store entries to share.':'Dạ, trợ lý chỉ dùng danh bạ điểm bán OCOP toàn quốc đã được duyệt. Hiện chưa có điểm bán được duyệt để cung cấp.',productIds:[],suggested_products:[],combos:[],dynamic_chips:[],localFallback:true,aiProvider:'local_catalog'});
         const normQ=query.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase();
         const hasProductIntent=Boolean(intent.categoryOrKeyword)||/(?:dac san|san pham|product|specialt)/i.test(normQ);
         if(analysis.summary.dataUnavailable)return {message:profile.missingInformation,knowledgeStatus:'not_found',productIds:[],suggested_products:[],combos:[],dynamic_chips:[],localFallback:true,aiProvider:'local_catalog'};
         if(intent.isVoucher)return {message:language==='en'?'There is no approved voucher information in the internal data right now.':'Dạ, hiện chưa có thông tin mã ưu đãi được duyệt trong dữ liệu nội bộ ạ.',productIds:[],suggested_products:[],combos:[],localFallback:true,aiProvider:'local_catalog'};
         if(intent.isStoreLookup&&!hasProductIntent)return storeDirectoryReply();
-        if(/(?:b2b|doanh nghiep|set qua doanh nghiep|qua tang doanh nghiep)/i.test(query.normalize('NFD').replace(/[\u0300-\u036f]/g,'')))return {message:language==='en'?'There is no approved B2B policy in the internal data. I can only advise on Đồng Nai products in the catalogue.':'Dạ, dữ liệu nội bộ chưa có chính sách B2B được duyệt. Em chỉ có thể tư vấn sản phẩm Đồng Nai trong danh mục ạ.',productIds:[],suggested_products:[],combos:[],localFallback:true,aiProvider:'local_catalog'};
+        if(/(?:b2b|doanh nghiep|set qua doanh nghiep|qua tang doanh nghiep)/i.test(query.normalize('NFD').replace(/[\u0300-\u036f]/g,'')))return {message:language==='en'?'There is no approved B2B policy in the internal data. I can advise on products in the nationwide catalogue.':'Dạ, dữ liệu nội bộ chưa có chính sách B2B được duyệt. Em có thể tư vấn sản phẩm trong danh mục toàn quốc ạ.',productIds:[],suggested_products:[],combos:[],localFallback:true,aiProvider:'local_catalog'};
         const assistant=typeof module==='object'&&module.exports?require('./ai-scenarios'):root.OCOPSalesAssistant;
         if(analysis.clarification)return {message:analysis.clarification,text_response:analysis.clarification,productIds:[],suggested_products:[],combos:[],dynamic_chips:[],understandingStatus:'needs_clarification',localFallback:true,aiProvider:'local_catalog'};
         if(intent.isComplaint||intent.isCSKH){
@@ -62,7 +62,7 @@
         intent.knowledgeQuery=query;
         const en=language==='en';let message,ids=[],combos=[],knowledgeStatus;
         if(intent.isComplaint||intent.isCSKH)message=en?'Please describe your request and provide your order number if available so staff can help.':'Anh/chị mô tả yêu cầu và cung cấp mã đơn nếu có để nhân viên hỗ trợ nhé.';
-        else if(intent.isOrderGuide)message=en?'To order, choose an item from the Dong Nai catalogue, add it to your cart, and follow the checkout steps shown on this site. The seller confirms the order and available payment or delivery options. Which catalogue item or budget can I help with?':'Dạ, anh/chị chọn sản phẩm trong danh mục Đồng Nai, thêm vào giỏ hàng rồi làm theo hướng dẫn tại bước thanh toán. Người bán sẽ xác nhận đơn và các lựa chọn thanh toán, giao hàng hiện có. Anh/chị muốn em hỗ trợ chọn sản phẩm hay ngân sách nào ạ?';
+        else if(intent.isOrderGuide)message=en?'To order, choose an item from the nationwide OCOP catalogue, add it to your cart, and follow the checkout steps shown on this site. The seller confirms the order and available payment or delivery options. Which catalogue item or budget can I help with?':'Dạ, anh/chị chọn sản phẩm trong danh mục OCOP toàn quốc, thêm vào giỏ hàng rồi làm theo hướng dẫn tại bước thanh toán. Người bán sẽ xác nhận đơn và các lựa chọn thanh toán, giao hàng hiện có. Anh/chị muốn em hỗ trợ chọn sản phẩm hay ngân sách nào ạ?';
         else if(intent.isShipping)message=en?'Please provide the items and delivery address so staff can confirm shipping.':'Anh/chị cho biết sản phẩm và địa chỉ nhận hàng để nhân viên xác nhận phí giao nhé.';
         else if(intent.isStoreLookup&&!hasProductIntent){message=storeDirectoryReply().message;ids=[];}
         else if(intent.isCombo&&intent.maxPrice){
@@ -72,8 +72,8 @@
         else if(/(?:b2b|doanh nghiep|set qua|qua tang doanh nghiep|qua bieu doanh nghiep|hop qua doanh nghiep|hop qua b2b|combo qua doanh nghiep)/i.test(normQ)){
             ids = [];
             message = en
-                ? 'There is no approved B2B policy in the internal data. I can only advise on Đồng Nai products in the catalogue.'
-                : 'Dạ, dữ liệu nội bộ chưa có chính sách B2B được duyệt. Em chỉ có thể tư vấn sản phẩm Đồng Nai trong danh mục ạ.';
+                ? 'There is no approved B2B policy in the internal data. I can advise on products in the nationwide catalogue.'
+                : 'Dạ, dữ liệu nội bộ chưa có chính sách B2B được duyệt. Em có thể tư vấn sản phẩm trong danh mục toàn quốc ạ.';
         }else{
             const scoped=Boolean(intent.exactRegion||intent.regionKeyword||intent.categoryOrKeyword||intent.maxPrice||intent.minStars||intent.pricePreference);
             const selected=scoped?shopping.recommendations(products.filter(p=>shopping.allowed(p,intent)),intent).slice(0,3):[];

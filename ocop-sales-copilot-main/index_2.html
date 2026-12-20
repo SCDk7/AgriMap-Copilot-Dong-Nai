@@ -99,16 +99,28 @@
 <!-- PUBLIC DISCOVERY END -->
  <script src="customer-session.js?v=3f6c651f884f"></script>
  <script src="voice-engine.js?v=fb7c587f8eb7"></script>
- <script src="ai-shopping.js?v=647699ae3473"></script>
+ <script src="nationwide-config.js?v=3d7b0f40373e"></script>
+ <script>
+     window.OCOPProvinceRegistryReady = window.OCOPNationwide.loadRegistry().then(registry => {
+         window.OCOPProvinceRegistry = registry;
+         window.dispatchEvent(new CustomEvent('ocop:province-registry-ready', { detail: registry }));
+         return registry;
+     });
+     window.OCOPProvinceRegistryReady.catch(error => {
+         window.OCOPProvinceRegistryError = error;
+         console.error('Province registry could not be loaded:', error);
+     });
+ </script>
+ <script src="ai-shopping.js?v=22badae3cced"></script>
 <script src="ai-web-research.js?v=8f844e34875d"></script>
 <script src="ocop-assistant-profile.js?v=b9ca2d803a0b"></script>
 <script src="catalog-facts.js?v=9f99d811607b"></script>
 <script src="customer-question-guide.js?v=19b49ae88c97"></script>
 <script src="product-consultant.js?v=e93f4668469d"></script>
 <script src="ai-scenarios.js?v=60333ab19438"></script>
-<script src="product-locations.js?v=d77bbbbe902b"></script>
+<script src="product-locations.js?v=a7a77578fece"></script>
 <script src="ai-request-analysis.js?v=1c706a4af39d"></script>
-<script src="chat-fallback.js?v=f88a916fddec"></script>
+<script src="chat-fallback.js?v=6aad4bf8f781"></script>
 <script src="client-image-match.js?v=cd2ffc124245"></script>
  <script src="chat-language.js?v=6239eb709716"></script>
  <link rel="stylesheet" href="assets/tailwind.css?v=8a8f7ae050ad">
@@ -5601,7 +5613,7 @@
         // Kho dữ liệu đặc sản OCOP từ data.js: Danh mục số hóa 63 tỉnh thành, chuẩn hóa vùng nguyên liệu bản địa.
         // -------------------------------------------------------------
         const products = (Array.isArray(window.PRODUCTS) ? window.PRODUCTS : [])
-            .filter(product => product && product.region === 'Đồng Nai');
+            .filter(Boolean);
         window.PRODUCTS = products;
 
         function syncCounters() {
@@ -5659,8 +5671,6 @@
         let provinceProductsHidden = false;
         let provinceMap = null;
         let provinceBoundaryLayer = null;
-        const provinceIdByName = new Map();
-        const provinceNameById = new Map();
         let googleMapsEmbedApiKey = '';
         let googleMapsConfigPromise = null;
         let expandedDongNaiMapReturnFocus = null;
@@ -6384,16 +6394,18 @@
             if (sortSelect && sortSelect.value !== mode) sortSelect.value = mode;
             filterProductsGlobal(document.getElementById('product-search')?.value || '');
         }
-        const MACRO_REGIONS = {
-            bac: ["Hà Nội", "Hải Phòng", "Quảng Ninh", "Bắc Giang", "Bắc Ninh", "Hải Dương", "Hưng Yên", "Hà Nam", "Nam Định", "Thái Bình", "Ninh Bình", "Hà Giang", "Cao Bằng", "Bắc Kạn", "Lạng Sơn", "Tuyên Quang", "Thái Nguyên", "Phú Thọ", "Vĩnh Phúc", "Lào Cai", "Yên Bái", "Điện Biên", "Hòa Bình", "Lai Châu", "Sơn La"],
-            trung: ["Thanh Hóa", "Nghệ An", "Hà Tĩnh", "Quảng Bình", "Quảng Trị", "Thừa Thiên Huế", "Đà Nẵng", "Quảng Nam", "Quảng Ngãi", "Bình Định", "Phú Yên", "Khánh Hòa", "Ninh Thuận", "Bình Thuận", "Kon Tum", "Gia Lai", "Đắk Lắk", "Đắk Nông", "Lâm Đồng"],
-            nam: ["TP. Hồ Chí Minh", "Bình Phước", "Bình Dương", "Đồng Nai", "Tây Ninh", "Bà Rịa - Vũng Tàu", "Long An", "Đồng Tháp", "Tiền Giang", "An Giang", "Bến Tre", "Vĩnh Long", "Trà Vinh", "Hậu Giang", "Kiên Giang", "Sóc Trăng", "Bạc Liêu", "Cà Mau", "Cần Thơ"]
-        };
+        function getProvinceRegistry() { return window.OCOPProvinceRegistry || null; }
+        function macroProvinceNames(macro) {
+            const registry = getProvinceRegistry();
+            return registry
+                ? registry.getMacroProvinceIds(macro).map(id => registry.getProvinceById(id)?.canonicalName).filter(Boolean)
+                : [];
+        }
         let currentMacroRegion = null;
         function productMatchesMacroRegion(product, macro) {
-            if (product.macroRegion) return product.macroRegion === macro;
-            const province = normalizeProvinceName(product.region);
-            return (MACRO_REGIONS[macro] || []).some(name => normalizeProvinceName(name) === province);
+            const registry = getProvinceRegistry();
+            const province = registry?.resolveProductProvince(product);
+            return province?.status === 'MATCHED' && registry.getMacroProvinceIds(macro).includes(province.provinceId);
         }
         function updateMacroRegionCounts() {
             const labelsMap = {
@@ -6461,8 +6473,8 @@
             }
             // Giải quyết xung đột: nếu province đã chọn không thuộc miền mới, bỏ chọn province
             if (selectedProvince && currentMacroRegion) {
-                const normSelected = normalizeProvinceName(selectedProvince.name);
-                const belongs = (MACRO_REGIONS[currentMacroRegion] || []).some(p => normalizeProvinceName(p) === normSelected);
+                const provinceIds = new Set(getProvinceRegistry()?.getMacroProvinceIds(currentMacroRegion) || []);
+                const belongs = provinceIds.has(selectedProvince.id);
                 if (!belongs) {
                     selectedProvince = null;
                     provinceProductsHidden = false;
@@ -6543,7 +6555,7 @@
             } else if (targetPage === false || targetPage === null) {
                 currentCatalogPage = 1;
             }
-            const heroProduct = products.find(p => p.region.includes('Đồng Nai') && p.name.includes('khổ qua')) || products.find(p => p.id === 525) || products[0];
+            const heroProduct = products.find(p => p.id === 525) || products.find(p => productBelongsToProvince(p, 'Đồng Nai') && p.name.includes('khổ qua')) || products[0];
             if (heroProduct) {
                 const heroNames = {
                     vi: 'Trà khổ qua rừng túi lọc Hiệp Vân - Đặc sản Long Khánh, Đồng Nai (OCOP 4 Sao)',
@@ -6873,8 +6885,7 @@
             document.getElementById('product-grid')?.style?.removeProperty('display');
             let filtered = products;
             if (selectedProvince) {
-                const selectedProvinceName = normalizeProvinceName(selectedProvince.name);
-                const provFiltered = filtered.filter(product => normalizeProvinceName(product.region) === selectedProvinceName);
+                const provFiltered = filtered.filter(product => productBelongsToProvince(product, selectedProvince));
                 if (currentCategory !== 'all') {
                     const catFiltered = provFiltered.filter(p => {
                         if (currentCategory === '5star') return p.stars === 5;
@@ -6891,8 +6902,10 @@
                     else if (currentCategory === '4star') filtered = filtered.filter(p => p.stars === 4);
                     else filtered = filtered.filter(p => p.category === currentCategory);
                 }
-                if (currentMacroRegion && MACRO_REGIONS[currentMacroRegion]) {
-                    filtered = filtered.filter(product => productMatchesMacroRegion(product, currentMacroRegion));
+                if (currentMacroRegion) {
+                    filtered = getProvinceRegistry()
+                        ? filtered.filter(product => productMatchesMacroRegion(product, currentMacroRegion))
+                        : [];
                 }
             }
             // Áp dụng bộ lọc phân hạng sao kiểu Shopee nếu có chọn
@@ -6960,38 +6973,24 @@
                 .toLowerCase();
         }
         function normalizeProvinceName(value) {
-            const norm = normalizeSearchText(value)
-                .replace(/[^a-z0-9]/g, '')
-                .replace(/^(tp|thanhpho|tinh)/, '');
-            if (norm === 'hcm' || norm === 'tphcm' || norm === 'hochiminh') return 'hochiminh';
-            return norm;
+            return window.OCOPNationwide?.normalizeName(value) || normalizeSearchText(value).replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ');
         }
         function registerProvinceFeatures(features) {
-            provinceIdByName.clear();
-            provinceNameById.clear();
-            (Array.isArray(features) ? features : []).forEach(feature => {
-                const id = String(feature?.properties?.id || '').trim();
-                const name = String(feature?.properties?.name || '').trim();
-                if (!id || !name) return;
-                const normalized = normalizeProvinceName(name);
-                provinceIdByName.set(normalized, id);
-                provinceNameById.set(id, name);
-            });
+            let registry = getProvinceRegistry();
+            if (!registry) {
+                if (!window.OCOPNationwide) throw new Error('Shared province registry module is unavailable.');
+                registry = window.OCOPNationwide.createRegistry({ type: 'FeatureCollection', features });
+                window.OCOPProvinceRegistry = registry;
+                window.OCOPProvinceRegistryReady = Promise.resolve(registry);
+                window.dispatchEvent(new CustomEvent('ocop:province-registry-ready', { detail: registry }));
+            }
         }
         function resolveProvinceId(provinceOrName) {
-            const explicitId = typeof provinceOrName === 'object'
-                ? provinceOrName?.provinceId || provinceOrName?.id
-                : null;
-            if (explicitId && provinceNameById.has(String(explicitId))) return String(explicitId);
-            return provinceIdByName.get(normalizeProvinceName(
-                typeof provinceOrName === 'object' ? provinceOrName?.name : provinceOrName
-            )) || null;
+            const resolved = getProvinceRegistry()?.resolveProvince(provinceOrName);
+            return resolved?.status === 'MATCHED' ? resolved.provinceId : null;
         }
         function productBelongsToProvince(product, province) {
-            if (!product || !province) return false;
-            const productProvinceId = product.provinceId || product.provinceID || resolveProvinceId(product.region);
-            const selectedProvinceId = resolveProvinceId(province);
-            return Boolean(productProvinceId && selectedProvinceId && String(productProvinceId) === String(selectedProvinceId));
+            return getProvinceRegistry()?.productBelongsToProvince(product, province) === true;
         }
         function getProvinceStyle(feature) {
             const isSelected = selectedProvince?.id === feature.properties.id;
@@ -7148,11 +7147,13 @@
         function populateSidebarProvinces() {
             const sel = document.getElementById('sidebar-province-select');
             if (!sel || sel.dataset.populated === 'true') return;
-            const allProvs = [...new Set(products.map(p => p.region))].sort((a,b) => a.localeCompare(b, 'vi'));
+            const registry = getProvinceRegistry();
+            if (!registry) return;
+            const allProvs = registry.provinces.map(province => province.canonicalName);
             if (!allProvs.length) return;
-            const bacList = allProvs.filter(p => (MACRO_REGIONS.bac || []).some(m => normalizeProvinceName(m) === normalizeProvinceName(p)));
-            const trungList = allProvs.filter(p => (MACRO_REGIONS.trung || []).some(m => normalizeProvinceName(m) === normalizeProvinceName(p)));
-            const namList = allProvs.filter(p => (MACRO_REGIONS.nam || []).some(m => normalizeProvinceName(m) === normalizeProvinceName(p)));
+            const bacList = macroProvinceNames('bac');
+            const trungList = macroProvinceNames('trung');
+            const namList = macroProvinceNames('nam');
             const addGroup = (lbl, list) => {
                 const grp = document.createElement('optgroup');
                 grp.label = lbl;
@@ -7175,6 +7176,14 @@
                 if (typeof event.stopPropagation === 'function') event.stopPropagation();
             }
             const filterSeq = ++currentFilterSequenceId;
+            const inputValue = typeof provinceInput === 'object' && provinceInput ? provinceInput : String(provinceInput || '').trim();
+            const resolvedProvince = inputValue && inputValue !== 'all'
+                ? getProvinceRegistry()?.resolveProvince(inputValue)
+                : null;
+            if (inputValue && inputValue !== 'all' && resolvedProvince?.status !== 'MATCHED') {
+                showToast(resolvedProvince?.status === 'AMBIGUOUS' ? 'Tên tỉnh/thành chưa đủ rõ để chọn.' : 'Không tìm thấy tỉnh/thành trong danh mục 63 tỉnh/thành.', 'warning');
+                return;
+            }
             const grid = document.getElementById('product-grid');
             const noMsg = document.getElementById('no-products-msg');
             const productsSection = document.getElementById('products-section');
@@ -7200,8 +7209,7 @@
                 await new Promise(r => requestAnimationFrame(r));
                 if (filterSeq !== currentFilterSequenceId) return;
                 // 3. XỬ LÝ LỰA CHỌN TỈNH THÀNH (RESOLVE STATE)
-                const targetName = typeof provinceInput === 'object' && provinceInput ? provinceInput.name : String(provinceInput || '').trim();
-                if (!targetName || targetName === 'all') {
+                if (!inputValue || inputValue === 'all') {
                     selectedProvince = null;
                     provinceProductsHidden = false;
                     const sidebarSelect = document.getElementById('sidebar-province-select');
@@ -7210,13 +7218,15 @@
                     if (mapSelect) mapSelect.value = '';
                     provinceBoundaryLayer?.setStyle(getProvinceStyle);
                 } else {
-                    const normTarget = normalizeProvinceName(targetName);
-                    selectedProvince = { id: resolveProvinceId(targetName) || targetName, name: targetName };
+                    const targetProvinceId = resolvedProvince.provinceId;
+                    const targetName = resolvedProvince.province.canonicalName;
+                    selectedProvince = { id: targetProvinceId, name: targetName };
                     provinceProductsHidden = false;
                     // Đồng bộ Macro Region (Bắc - Trung - Nam) theo tỉnh thành
                     let matchedMacro = null;
-                    for (const [m, list] of Object.entries(MACRO_REGIONS)) {
-                        if (list.some(p => normalizeProvinceName(p) === normTarget)) {
+                    for (const m of ['bac', 'trung', 'nam']) {
+                        const macroProvinceIds = new Set(getProvinceRegistry()?.getMacroProvinceIds(m) || []);
+                        if (macroProvinceIds.has(targetProvinceId)) {
                             matchedMacro = m;
                             break;
                         }
@@ -7232,7 +7242,7 @@
                     const sidebarSelect = document.getElementById('sidebar-province-select');
                     if (sidebarSelect) {
                         for (let opt of sidebarSelect.options) {
-                            if (normalizeProvinceName(opt.value) === normTarget || normalizeProvinceName(opt.text) === normTarget) {
+                            if (resolveProvinceId(opt.value) === targetProvinceId || resolveProvinceId(opt.text) === targetProvinceId) {
                                 sidebarSelect.value = opt.value;
                                 break;
                             }
@@ -7242,7 +7252,7 @@
                     const mapSelect = document.getElementById('province-map-select');
                     if (mapSelect) {
                         for (let opt of mapSelect.options) {
-                            if (normalizeProvinceName(opt.text) === normTarget || normalizeProvinceName(opt.value) === normTarget) {
+                            if (resolveProvinceId(opt.text) === targetProvinceId || resolveProvinceId(opt.value) === targetProvinceId) {
                                 mapSelect.value = opt.value;
                                 break;
                             }
@@ -7251,12 +7261,7 @@
                     // Cập nhật Layer bản đồ Leaflet
                     if (provinceBoundaryLayer) {
                         provinceBoundaryLayer.eachLayer(layer => {
-                            if (layer.feature && layer.feature.properties) {
-                                const pName = normalizeProvinceName(layer.feature.properties.name || '');
-                                if (pName === normTarget || (selectedProvince && layer.feature.properties.id === selectedProvince.id)) {
-                                    if (selectedProvince) selectedProvince.id = layer.feature.properties.id;
-                                }
-                            }
+                            if (layer.feature?.properties?.id === targetProvinceId) selectedProvince.id = layer.feature.properties.id;
                         });
                         provinceBoundaryLayer.setStyle(getProvinceStyle);
                     }
@@ -7264,7 +7269,7 @@
                 // Cập nhật trạng thái Active trên các Quick Chip Sidebar
                 document.querySelectorAll('.prov-chip-btn').forEach(chip => {
                     const chipProv = chip.dataset.province;
-                    const isActive = selectedProvince && normalizeProvinceName(chipProv) === normalizeProvinceName(selectedProvince.name);
+                    const isActive = selectedProvince && resolveProvinceId(chipProv) === selectedProvince.id;
                     chip.classList.toggle('active', Boolean(isActive));
                     if (isActive) {
                         chip.classList.add('bg-amber-400', 'text-slate-950', 'border-yellow-200');
@@ -7278,7 +7283,6 @@
                 // 4. LỌC SẢN PHẨM KHÔNG XUNG ĐỘT (SMART NON-BLOCKING FILTER)
                 let matchedList = products;
                 if (selectedProvince) {
-                    const normSel = normalizeProvinceName(selectedProvince.name);
                     const provProducts = products.filter(p => productBelongsToProvince(p, selectedProvince));
                     // Nếu đang có category filter mà tỉnh này không có sản phẩm trong category đó, tự động chuyển category về 'all'
                     if (currentCategory !== 'all') {
@@ -7305,8 +7309,10 @@
                         else if (currentCategory === '4star') matchedList = matchedList.filter(p => p.stars === 4);
                         else matchedList = matchedList.filter(p => p.category === currentCategory);
                     }
-                    if (currentMacroRegion && MACRO_REGIONS[currentMacroRegion]) {
-                        matchedList = matchedList.filter(p => productMatchesMacroRegion(p, currentMacroRegion));
+                    if (currentMacroRegion) {
+                        matchedList = getProvinceRegistry()
+                            ? matchedList.filter(p => productMatchesMacroRegion(p, currentMacroRegion))
+                            : [];
                     }
                 }
                 // Sắp xếp
@@ -7423,7 +7429,7 @@
             const product = typeof productOrId === 'object'
                 ? productOrId
                 : products.find(item => String(item.id) === String(productOrId));
-            if (!product || product.region !== 'Đồng Nai') return null;
+            if (!product || !productBelongsToProvince(product, 'Đồng Nai')) return null;
             return window.OcopStores?.STORE_MAP?.[product.id] || null;
         }
         function revealProvinceProductsOnMobile() {
@@ -7448,77 +7454,6 @@
             return Object.values(window.OcopStores?.STORE_MAP || {}).filter(store => {
                 if (!store || !store.region || resolveProvinceId(store.region) !== selectedId) return false;
                 return store.approved === true || store.approvalStatus === 'approved' || store.verificationStatus === 'approved';
-            });
-            
-            let list = [];
-            if (typeof OcopStores !== 'undefined' && OcopStores.STORE_MAP) {
-                list = Object.values(OcopStores.STORE_MAP).filter(s => {
-                    if (!s || !s.region) return false;
-                    const normRegion = typeof normalizeProvinceName === 'function'
-                        ? normalizeProvinceName(s.region)
-                        : s.region.toLowerCase().replace(/[^a-z0-9]/g, '');
-                    return normRegion.includes(norm) || norm.includes(normRegion);
-                });
-            }
-            if (typeof OcopStores !== 'undefined' && OcopStores.MAJOR_OCOP_CENTERS) {
-                const centers = OcopStores.MAJOR_OCOP_CENTERS.filter(c => {
-                    const normCity = typeof normalizeProvinceName === 'function'
-                        ? normalizeProvinceName(c.city)
-                        : c.city.toLowerCase().replace(/[^a-z0-9]/g, '');
-                    return normCity.includes(norm) || norm.includes(normCity);
-                }).map(c => ({
-                    id: 9999,
-                    productName: 'Trung tâm Xúc tiến Thương mại & Trưng bày OCOP Quốc Gia (' + c.city + ')',
-                    stars: 5,
-                    region: c.city,
-                    producerName: c.name,
-                    producerAddress: c.address,
-                    certDecision: 'Điểm OCOP Quốc Gia Đạt Chuẩn 5 Sao',
-                    hotline: c.hotline,
-                    primaryStore: {
-                        name: c.name,
-                        address: c.address,
-                        phone: c.hotline,
-                        hours: c.hours
-                    },
-                    mapUrl: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(c.name + ', ' + c.address)
-                }));
-                list = [...centers, ...list];
-            }
-            // Fallback to data.js products if empty
-            if (list.length === 0 && Array.isArray(products)) {
-                const prodMatches = products.filter(p => {
-                    const normReg = typeof normalizeProvinceName === 'function'
-                        ? normalizeProvinceName(p.region)
-                        : (p.region || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-                    return normReg.includes(norm) || norm.includes(normReg);
-                });
-                list = prodMatches.slice(0, 4).map(p => ({
-                    id: p.id,
-                    productName: p.name,
-                    stars: p.stars || 4,
-                    region: p.region || provName,
-                    producerName: p.producer || ('Hợp tác xã / Cơ sở ' + p.name),
-                    producerAddress: p.address || ('Đặc sản OCOP tỉnh ' + p.region),
-                    certDecision: 'Chứng nhận OCOP ' + (p.stars || 4) + ' Sao cấp tỉnh',
-                    hotline: '1900.8888',
-                    primaryStore: {
-                        name: 'Điểm Giới Thiệu & Bán Đặc Sản: ' + p.name,
-                        address: p.address || ('Showroom OCOP tỉnh ' + p.region),
-                        phone: '1900.8888',
-                        hours: '08:00 - 21:00'
-                    },
-                    mapUrl: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(p.name + ' ' + (p.address || p.region))
-                }));
-            }
-            const seen = new Set();
-            return list.filter(item => {
-                const key = (item.primaryStore?.address || item.producerAddress || item.producerName || '').toLowerCase();
-                if (key && !seen.has(key)) {
-                    seen.add(key);
-                    return true;
-                }
-                return false;
             });
         }
         let activeLeafletRedPin = null;
@@ -8356,8 +8291,7 @@
                     .filter(product => currentCategory === 'all' ||
                         (currentCategory === '5star' ? product.stars === 5 :
                             currentCategory === '4star' ? product.stars === 4 : product.category === currentCategory))
-                    .filter(product => !selectedProvince ||
-                        normalizeProvinceName(product.region) === normalizeProvinceName(selectedProvince.name));
+                    .filter(product => !selectedProvince || productBelongsToProvince(product, selectedProvince));
                 renderProducts(recommendedProducts);
                 const status = document.getElementById('image-search-status');
                 status.textContent = result.message;
@@ -9115,33 +9049,28 @@
                 .replace(/\*(.*?)\*/g, '<em class="italic text-gray-700">$1</em>');
         }
         // Retained GitHub helpers. Live chat uses sendAIMessage and the backend below.
-        const REGION_PROVINCES = {
-            "Miền Nam": ["binh phuoc","binh duong","dong nai","tay ninh","ba ria vung tau","thanh pho ho chi minh","long an","dong thap","tien giang","an giang","ben tre","vinh long","tra vinh","hau giang","kien giang","soc trang","bac lieu","ca mau","can tho"],
-"Tây Bắc": ["ha giang", "lao cai", "son la", "dien bien", "lai chau", "yen bai", "hoa binh"],
-            "Tây Nguyên": ["gia lai", "dak lak", "dak nong", "lam dong", "kon tum"],
-            "Miền Trung": ["quang nam", "quang ngai", "thua thien hue", "hue", "quang tri", "da nang", "binh dinh", "phu yen", "khanh hoa", "ninh thuan", "nghe an", "ha tinh", "quang binh", "thanh hoa", "binh thuan"],
-            "Miền Tây": ["kien giang", "phu quoc", "ben tre", "ca mau", "an giang", "long an", "soc trang", "hau giang", "can tho", "dong thap", "bac lieu", "tra vinh", "vinh long", "tien giang"],
-            "Miền Bắc": ["ha noi", "ha giang", "thai nguyen", "quang ninh", "lao cai", "nam dinh", "bac giang", "hung yen", "yen bai", "tuyen quang", "vinh phuc", "ninh binh", "bac kan", "cao bang", "lang son", "phu tho", "son la", "dien bien", "lai chau", "hoa binh", "ha nam", "hai duong", "hai phong", "thai binh", "bac ninh"]
-        };
         function generateClientLocalComboReply(intent, products = [], language = "vi") {
-            const dongNaiProducts = products.filter(product => product.region === 'Đồng Nai');
-            return window.OCOPChatFallback.catalogReply(intent.rawText || '', dongNaiProducts, language, aiConversationHistory);
+            return window.OCOPChatFallback.catalogReply(intent.rawText || '', products, language, aiConversationHistory);
             const english = language === "en";
             const { minPrice, maxPrice, exactRegion, regionKeyword } = intent;
             const rawLower = (intent.rawText || "").toLowerCase();
             let candidates = [];
             let scopeLabel = "";
+            const registry = getProvinceRegistry();
             if (exactRegion) {
-                const normExact = exactRegion.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").toLowerCase().trim();
-                candidates = products.filter(p => (p.region || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").toLowerCase().includes(normExact));
+                const province = registry?.resolveProvince(exactRegion);
+                candidates = province?.status === 'MATCHED'
+                    ? products.filter(product => registry.productBelongsToProvince(product, province.provinceId))
+                    : [];
                 scopeLabel = english ? `Specialties of ${exactRegion}` : `Đặc sản tinh hoa ${exactRegion}`;
             } else if (regionKeyword) {
-                const provs = REGION_PROVINCES[regionKeyword] || [];
-                candidates = products.filter(p => {
-                    const normReg = (p.region || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").toLowerCase();
-                    const normDesc = (p.desc || p.description || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").toLowerCase();
-                    return provs.some(pr => normReg.includes(pr)) || normDesc.includes(regionKeyword.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").toLowerCase());
-                });
+                const region = registry?.resolveRegionQuery(regionKeyword);
+                candidates = region?.status === 'MATCHED'
+                    ? products.filter(product => {
+                        const province = registry.resolveProductProvince(product);
+                        return province.status === 'MATCHED' && region.provinceIds.includes(province.provinceId);
+                    })
+                    : [];
                 scopeLabel = english ? `${regionKeyword} Regional Set` : `Đặc sản vùng ${regionKeyword}`;
             }
             const isTet = /(tet|xuan|sum hop|sum vay|dau nam|chuc tet)/.test(rawLower);
@@ -9290,10 +9219,9 @@
             lastAIComboMarkup = null;
             const validLangs = ['vi', 'en', 'zh', 'ko', 'ja'];
             const lang = validLangs.includes(currentLanguage) ? currentLanguage : 'vi';
-            const dongNaiProducts = products.filter(product => product.region === 'Đồng Nai');
             return hasImages
-                ? window.OCOPChatFallback.imageUnavailableReply(lang, query, dongNaiProducts, aiConversationHistory)
-                : window.OCOPChatFallback.catalogReply(query, dongNaiProducts, lang, aiConversationHistory);
+                ? window.OCOPChatFallback.imageUnavailableReply(lang, query, products, aiConversationHistory)
+                : window.OCOPChatFallback.catalogReply(query, products, lang, aiConversationHistory);
             const english = lang === "en";
             if (hasImages) {
                 const imgMsgs = {
@@ -9322,7 +9250,7 @@
             const normalized = (rawQuery.toLowerCase() + " " + rawQuery.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[đĐ]/g, "d").toLowerCase());
             // 0. CÁC TÁC VỤ PHÂN TÍCH TÀI CHÍNH & ĐẶC SẢN ĐỒNG NAI (AI FINANCIAL ENGINE & DONG NAI COUPLING)
             if (/(bien loi nhuan|tra kho qua|kho qua rung|hiep van|profit margin|bitter melon|gross.*margin|net margin|森林苦瓜茶|苦瓜茶|净利润|边际利润|毛利率|야생 여주차|여주차|야생 여주|순이익|마진율|매출 총이익|野生ゴーヤ茶|ゴーヤ茶|純利益|利益率|粗利益)/.test(normalized)) {
-                const p = products.find(prod => prod.id === 525) || products.find(prod => prod.region.includes('Đồng Nai') && prod.name.includes('khổ qua'));
+                const p = products.find(prod => prod.id === 525) || products.find(prod => productBelongsToProvince(prod, 'Đồng Nai') && prod.name.includes('khổ qua'));
                 const pId = p ? p.id : 525;
                 lastAIRecommendedProductIds = [pId, 524];
                 const msgMap = {
@@ -9443,7 +9371,7 @@
                 };
             }
             if (/(san luong.*tan trieu|buoi duong|tan trieu|grapefruit|digitized yield.*tan trieu|新潮.*大青柚|大青柚|新潮.*数字产量|탄찌에우.*자몽|탄찌에우.*디지털 생산량|タンチュウ.*文旦|タンチュウ.*デジタル生産量)/.test(normalized)) {
-                const p = products.find(prod => prod.id === 524) || products.find(prod => prod.region.includes('Đồng Nai') && prod.name.includes('Tân Triều'));
+                const p = products.find(prod => prod.id === 524) || products.find(prod => productBelongsToProvince(prod, 'Đồng Nai') && prod.name.includes('Tân Triều'));
                 const pId = p ? p.id : 524;
                 lastAIRecommendedProductIds = [pId];
                 const msgMap = {
@@ -9591,15 +9519,10 @@
                 const storeHelper = window.OcopStores;
                 const stopwords = new Set(['cua', 'hang', 'diem', 'ban', 'dia', 'chi', 'showroom', 'o', 'dau', 'tai', 'cho', 'nao', 'mua', 'tim', 'co', 'hop', 'tac', 'xa', 'htx', 'so', 'san', 'xuat', 'pham', 'dac', 'san', 'tinh', 'thanh', 'pho', 'chinh', 'hang', 'uy', 'tin', 'ocop']);
                 const cleanWords = normalized.split(/[\s,()/?!.-]+/).filter(w => w.length > 1 && !stopwords.has(w));
-                const allProvinces = [...new Set(products.map(p => p.region).filter(Boolean))];
-                const matchedProvince = allProvinces.find(r => {
-                    const nr = r.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").toLowerCase();
-                    return normalized.includes(nr);
-                });
-                const isOnlyProvince = Boolean(matchedProvince && cleanWords.every(w => {
-                    const np = matchedProvince.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").toLowerCase();
-                    return np.includes(w);
-                }));
+                const provinceMentions = getProvinceRegistry()?.findProvinceMentions(query);
+                const matchedProvince = provinceMentions?.status === 'MATCHED' ? provinceMentions.canonicalNames[0] : null;
+                const provinceWords = normalizeProvinceName(matchedProvince).split(' ').filter(Boolean);
+                const isOnlyProvince = Boolean(matchedProvince && cleanWords.every(word => provinceWords.includes(word)));
                 const matchedProducts = isOnlyProvince || cleanWords.length === 0 ? [] : products.filter(p => {
                     const np = p.name.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").toLowerCase();
                     const prodWords = np.split(/[\s,()/-]+/).filter(w => w.length > 2 && !stopwords.has(w));
@@ -9808,18 +9731,15 @@
                         maxPrice = Math.round(num);
                     }
                 }
-                const allProvinces = [...new Set(products.map(p => p.region).filter(Boolean))].sort((a, b) => b.length - a.length);
-                const exactRegion = allProvinces.find(r => {
-                    const nr = r.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").toLowerCase().trim();
-                    return nr.length >= 3 && normalized.includes(nr);
-                }) || null;
+                const provinceMentions = getProvinceRegistry()?.findProvinceMentions(rawQuery);
+                const exactRegion = provinceMentions?.status === 'MATCHED'
+                    ? provinceMentions.canonicalNames[0] || null
+                    : null;
                 let regionKeyword = null;
-                if (/tay bac|ha giang|sapa|lao cai|moc chau|son la|dien bien|lai chau/.test(normalized)) regionKeyword = "Tây Bắc";
-                else if (/mien tay|dong bang song cuu long|ben tre|ca mau|can tho|an giang|soc trang|tien giang|dong thap/.test(normalized)) regionKeyword = "Miền Tây";
-                else if (/tay nguyen|dak lak|gia lai|kon tum|lam dong|da lat|buon ma thuot/.test(normalized)) regionKeyword = "Tây Nguyên";
-                else if (/mien nam|dong nam bo/.test(normalized)) regionKeyword = "Miền Nam";
-  else if (/mien trung|quang nam|quang ngai|khanh hoa|ly son|nha trang|hue|da nang|phu yen/.test(normalized)) regionKeyword = "Miền Trung";
-                else if (/ha noi|thai nguyen|vinh phuc|quang ninh|hai duong|nam dinh|mien bac/.test(normalized)) regionKeyword = "Miền Bắc";
+                if (!exactRegion && !/(tat ca|toan quoc|63 tinh|xuyen viet|3 mien|ba mien)/.test(normalized)) {
+                    const regionMentions = getProvinceRegistry()?.findRegionMentions(rawQuery);
+                    if (regionMentions?.status === 'MATCHED') regionKeyword = regionMentions.canonicalName;
+                }
                 const isHealthIntent = /(suc khoe|duong sinh|nguoi gia|nguoi lon tuoi|cha me|bo me|tre em|ba bau|mat ngu|tieu duong|giai ruou|da day|de khang|bo than|huyet ap)/.test(normalized);
                 const isVegetarianIntent = /(chay|an chay|thuan chay|thuc duong|vegan)/.test(normalized);
                 const intent = { isCombo: true, minPrice, maxPrice, exactRegion, regionKeyword, isHealth: isHealthIntent, isVegetarian: isVegetarianIntent, rawText: rawQuery };
@@ -10125,20 +10045,22 @@
                 if (byKw.length) matched = byKw;
             }
             // Regions
-            let regionKw = null;
-            if (/tay bac|ha giang|sapa|lao cai|moc chau|son la|yen bai|tuyen quang/.test(normalized)) regionKw = "Tây Bắc";
-            else if (/mien tay|dong bang song cuu long|ben tre|ca mau|an giang|soc trang|dong thap|kien giang|phu quoc|hau giang/.test(normalized)) regionKw = "Miền Tây";
-            else if (/tay nguyen|dak lak|gia lai|lam dong|da lat|dak nong/.test(normalized)) regionKw = "Tây Nguyên";
-            else if (/mien trung|quang nam|quang ngai|khanh hoa|ly son|hue|quang tri|ninh thuan/.test(normalized)) regionKw = "Miền Trung";
-            else if (/ha noi|thai nguyen|vinh phuc|quang ninh|hai duong|nam dinh|hung yen|bac giang|mien bac/.test(normalized)) regionKw = "Miền Bắc";
-            if (regionKw) {
-                const byR = matched.filter(p =>
-                    (p.region && p.region.toLowerCase().includes(regionKw.toLowerCase())) ||
-                    (p.desc && p.desc.toLowerCase().includes(regionKw.toLowerCase()))
-                );
-                if (byR.length) matched = byR;
+            const registry = getProvinceRegistry();
+            const provinceMentions = registry?.findProvinceMentions(rawQuery);
+            const regionMentions = provinceMentions?.status === 'MATCHED' ? null : registry?.findRegionMentions(rawQuery);
+            const regionKw = regionMentions?.status === 'MATCHED' ? regionMentions.canonicalName : null;
+            const provinceIds = provinceMentions?.status === 'MATCHED'
+                ? provinceMentions.provinceIds
+                : regionMentions?.status === 'MATCHED' ? regionMentions.provinceIds : [];
+            if (provinceIds.length) {
+                const allowedProvinceIds = new Set(provinceIds);
+                matched = matched.filter(product => {
+                    const province = registry.resolveProductProvince(product);
+                    return province.status === 'MATCHED' && allowedProvinceIds.has(province.provinceId);
+                });
             }
-            const topP = (matched.length ? matched : products).slice(0, 3);
+            const geographicScopeRequested = provinceMentions?.status === 'MATCHED' || regionMentions?.status === 'MATCHED';
+            const topP = (matched.length ? matched : geographicScopeRequested ? [] : products).slice(0, 3);
             const productIds = topP.map(p => p.id);
             lastAIRecommendedProductIds = productIds;
             let storyIntro = "Dạ, em là OCOP AI! Em trân trọng gửi đến Anh/Chị những đặc sản tinh hoa vùng miền được chứng nhận 4–5 sao OCOP xuất sắc:";
@@ -10194,7 +10116,7 @@
         function generateAIResponse(query) {
             return window.OCOPChatFallback.catalogReply(
                 query,
-                products.filter(product => product.region === 'Đồng Nai'),
+                products,
                 currentLanguage,
                 aiConversationHistory
             ).message;
@@ -10420,7 +10342,14 @@
         function generateResilientAIResponse(query, lang = 'vi', apiResult = null, hasImages = false, imageEvidence = null) {
             if (apiResult && (apiResult.text_response || apiResult.message)) return apiResult;
             if (hasImages) return window.OCOPChatFallback.imageUnavailableReply(lang, query, products, aiConversationHistory, imageEvidence);
-            return window.OCOPChatFallback.catalogReply(query, products, lang, aiConversationHistory);
+            const reply = window.OCOPChatFallback.catalogReply(query, products, lang, aiConversationHistory);
+            if (!window.OCOPProvinceRegistry && (reply.productIds?.length || reply.suggested_products?.length)) {
+                const message = lang === 'en'
+                    ? 'Province and regional data could not be verified right now. Please try again shortly.'
+                    : 'Hiện chưa thể xác minh dữ liệu tỉnh/thành và vùng miền. Anh/chị vui lòng thử lại sau nhé.';
+                return { message, text_response: message, productIds: [], suggested_products: [], combos: [], understandingStatus: 'needs_clarification' };
+            }
+            return reply;
         }
 
         function escalateToAdmin() {
@@ -11149,34 +11078,23 @@
             return cleanedQuery.split(/\s+/).filter(term => term.length > 1 && !ignoredWords.has(term));
         }
         function getAIRegionProducts(query) {
-            const matchingProvince = products
-                .map(product => normalizeSearchText(product.region))
-                .sort((a, b) => b.length - a.length)
-                .find(region => query.includes(region));
-            if (matchingProvince) {
-                return products.filter(product => normalizeSearchText(product.region) === matchingProvince);
+            const registry = getProvinceRegistry();
+            if (!registry) return null;
+            const provinceMentions = registry.findProvinceMentions(query);
+            if (provinceMentions.status === 'MATCHED') {
+                const provinceIds = new Set(provinceMentions.provinceIds);
+                return products.filter(product => {
+                    const province = registry.resolveProductProvince(product);
+                    return province.status === 'MATCHED' && provinceIds.has(province.provinceId);
+                });
             }
-            const regionGroups = {
-                'mien bac': ['ha giang', 'thai nguyen', 'quang ninh', 'lao cai', 'ha noi', 'nam dinh', 'bac giang', 'hung yen', 'yen bai', 'tuyen quang', 'vinh phuc'],
-                'mien trung': ['quang nam', 'quang ngai', 'thua thien hue', 'quang tri', 'da nang', 'binh dinh', 'phu yen', 'khanh hoa', 'ninh thuan', 'nghe an', 'ha tinh', 'quang binh'],
-                'tay nguyen': ['gia lai', 'dak lak', 'dak nong', 'lam dong'],
-                'mien tay': ['kien giang', 'ben tre', 'ca mau', 'an giang', 'long an', 'soc trang', 'hau giang', 'can tho', 'dong thap', 'bac lieu', 'tra vinh', 'vinh long'],
-                'mien nam': ['kien giang', 'ben tre', 'ca mau', 'an giang', 'long an', 'soc trang', 'hau giang', 'dong nai', 'binh duong', 'binh phuoc', 'tay ninh', 'ba ria', 'ho chi minh']
-            };
-            const regionAliases = {
-                'mien bac': ['mien bac', 'northern vietnam', 'north vietnam', 'north'],
-                'mien trung': ['mien trung', 'central vietnam', 'central vietnamese'],
-                'tay nguyen': ['tay nguyen', 'central highlands', 'highlands'],
-                'mien tay': ['mien tay', 'mekong delta', 'western vietnam', 'southwest vietnam'],
-                'mien nam': ['mien nam', 'southern vietnam', 'south vietnam']
-            };
-            const matchedGroup = Object.keys(regionAliases).find(region =>
-                regionAliases[region].some(alias => query.includes(alias))
-            );
-            if (!matchedGroup) return null;
-            return products.filter(product =>
-                regionGroups[matchedGroup].some(region => normalizeSearchText(product.region).includes(region))
-            );
+            const regionMentions = registry.findRegionMentions(query);
+            if (regionMentions.status !== 'MATCHED') return null;
+            const provinceIds = new Set(regionMentions.provinceIds);
+            return products.filter(product => {
+                const province = registry.resolveProductProvince(product);
+                return province.status === 'MATCHED' && provinceIds.has(province.provinceId);
+            });
         }
         function renderAIProductRecommendations(recommendations, title, note) {
             const addCartText = {
@@ -12317,9 +12235,7 @@
             const storeProducts = products.filter(item => {
                 if (!item) return false;
                 if (item.id === p.id) return true;
-                const r1 = (item.region || '').toLowerCase().trim();
-                const r2 = (p.region || '').toLowerCase().trim();
-                if (r1 && r2 && (r1 === r2 || (typeof normalizeProvinceName === 'function' && normalizeProvinceName(r1) === normalizeProvinceName(r2)))) return true;
+                if (productBelongsToProvince(item, p)) return true;
                 if (store && store.producerName && item.producerName && item.producerName.toLowerCase().includes(store.producerName.toLowerCase())) return true;
                 return false;
             });
@@ -12698,11 +12614,13 @@
             const listEl = document.getElementById('store-provinces-list');
             const countEl = document.getElementById('store-prov-count');
             if (!listEl) return;
-            const provinces = [...new Set(products.map(p => p.region))];
+            const registry = getProvinceRegistry();
+            if (!registry) return;
+            const provinces = registry.provinces.map(province => province.canonicalName);
             const filtered = provinces.filter(prov => {
                 if (!q) return true;
                 if (prov.toLowerCase().includes(q)) return true;
-                const matchProds = products.filter(p => p.region === prov && p.name.toLowerCase().includes(q));
+                const matchProds = products.filter(p => productBelongsToProvince(p, prov) && p.name.toLowerCase().includes(q));
                 return matchProds.length > 0;
             });
             if (countEl) countEl.textContent = `${filtered.length} Tỉnh thành`;
@@ -16992,7 +16910,7 @@ function updateCustomerHeaderUI() {
 <script src="ui-branding.js?v=b65638761573"></script>
 <script src="storefront-navigation.js?v=62b5953852f9"></script>
 <script src="storefront-router.js?v=a46822fd01df"></script>
-<script src="tourism-discovery.js?v=bbc55d6d9625"></script>
+<script src="tourism-discovery.js?v=de53484a8b7f"></script>
 </body>
 </html>
 

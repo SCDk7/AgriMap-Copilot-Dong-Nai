@@ -21,7 +21,10 @@ test('both storefront pages use the same search and do not broaden a failed sear
  for(const file of ['index.html','index_2.html']){
   const html=fs.readFileSync(file,'utf8'),start=html.indexOf('        function filterProductsGlobal('),end=html.indexOf('        // Lắng nghe',start),source=html.slice(start,end);assert(source.includes('window.OCOPProductSearch.search(filtered,query)'));assert(!source.includes('fallbackMatches'));assert(!source.includes('provFiltered :'));assert(html.includes('src="product-search.js'));
   let rows;const element=()=>({value:'',classList:{add(){},remove(){}}});
-  const context={window:{OCOPProductSearch:{search}},products:PRODUCTS,document:{getElementById:()=>element()},productSearchTimer:null,clearTimeout(){},selectedProvince:{name:'Hà Nội'},normalizeProvinceName:value=>value.toLowerCase(),currentCategory:'gift',currentMacroRegion:null,currentShopeeStarFilter:'all',currentSortMode:'default',renderProducts:value=>{rows=value;},updateProvinceSelectionStatus(){}};
+  const registry=require('./nationwide-config'),hanoi=registry.resolveProvince('Hà Nội');
+  const context={window:{OCOPProductSearch:{search},OCOPProvinceRegistry:registry},products:PRODUCTS,document:{getElementById:()=>element()},productSearchTimer:null,clearTimeout(){},selectedProvince:{id:hanoi.provinceId,name:hanoi.province.canonicalName},productBelongsToProvince:(product,province)=>registry.productBelongsToProvince(product,province),normalizeProvinceName:value=>value.toLowerCase(),currentCategory:'gift',currentMacroRegion:null,currentShopeeStarFilter:'all',currentSortMode:'default',renderProducts:value=>{rows=value;},updateProvinceSelectionStatus(){}};
+  context.getProvinceRegistry=()=>context.window.OCOPProvinceRegistry;
   vm.runInNewContext(source,context);context.filterProductsGlobal('trà Hà Giang');assert.equal(rows.length,0);
+  context.selectedProvince=null;context.currentMacroRegion='nam';context.window.OCOPProvinceRegistry=null;context.filterProductsGlobal('');assert.equal(rows.length,0);
  }
 });

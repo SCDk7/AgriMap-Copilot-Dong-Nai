@@ -8,6 +8,7 @@
     function normalize(value) {
         return text(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
     }
+    function provinceRegistry() { return window.OCOPProvinceRegistry || null; }
     function validCoordinates(place) {
         return Number.isFinite(Number(place.latitude)) && Number.isFinite(Number(place.longitude)) &&
             Number(place.latitude) >= -90 && Number(place.latitude) <= 90 && Number(place.longitude) >= -180 && Number(place.longitude) <= 180;
@@ -31,8 +32,11 @@
         return polygons.some(polygon => pointInRing(point, polygon[0]) && !polygon.slice(1).some(hole => pointInRing(point, hole)));
     }
     function resolveFeature(province) {
+        const registry = provinceRegistry();
+        const resolved = registry?.resolveProvince(province);
+        if (resolved?.status !== 'MATCHED') return null;
         return window.provinceBoundaryLayer?.toGeoJSON?.().features?.find(item =>
-            item.properties?.id === province.id || normalize(item.properties?.name) === normalize(province.name)) || null;
+            item.properties?.id === resolved.provinceId) || null;
     }
     function updateDetailMask() {
         if (!state.detailMask || !state.feature || !state.map) return;
@@ -83,7 +87,10 @@
         updateDetailMask();
     }
     function getApprovedStores(provinceName) {
-        const stores = window.OcopStores?.getStoresByProvince?.(provinceName) || [];
+        const registry = provinceRegistry();
+        const province = registry?.resolveProvince(provinceName);
+        if (province?.status !== 'MATCHED') return [];
+        const stores = window.OcopStores?.getStoresByProvince?.(province.province.canonicalName) || [];
         return stores.filter(store => {
             const approved = store?.approved === true || store?.approvalStatus === 'approved' || store?.verificationStatus === 'approved';
             return approved && validCoordinates({ latitude: store?.coordinates?.lat, longitude: store?.coordinates?.lng });
@@ -98,7 +105,10 @@
         }));
     }
     function getSourceOnlyPlaces(provinceName) {
-        if (normalize(provinceName) !== normalize('Đồng Nai')) return [];
+        const registry = provinceRegistry();
+        const selected = registry?.resolveProvince(provinceName);
+        const dongNai = registry?.resolveProvince('Đồng Nai');
+        if (selected?.status !== 'MATCHED' || dongNai?.status !== 'MATCHED' || selected.provinceId !== dongNai.provinceId) return [];
         return (window.DONG_NAI_VISITOR_SITES || []).map((site, index) => ({
             placeId: `source-${index + 1}`, placeName: site.name, category: 'garden',
             categoryLabel: site.typeLabel || 'Nhà vườn / trải nghiệm', description: site.description,
@@ -108,7 +118,11 @@
     }
     function getPlaces(provinceName) {
         const configured = Array.isArray(window.TOURISM_PLACES) ? window.TOURISM_PLACES : [];
-        const configuredPlaces = configured.filter(place => normalize(place.provinceName) === normalize(provinceName));
+        const registry = provinceRegistry();
+        const selected = registry?.resolveProvince(provinceName);
+        const configuredPlaces = selected?.status === 'MATCHED'
+            ? configured.filter(place => registry.resolveProvince(place.provinceName).provinceId === selected.provinceId)
+            : [];
         return [...configuredPlaces, ...getSourceOnlyPlaces(provinceName), ...getApprovedStores(provinceName)]
             .filter((place, index, list) => place.placeId && list.findIndex(item => item.placeId === place.placeId) === index);
     }

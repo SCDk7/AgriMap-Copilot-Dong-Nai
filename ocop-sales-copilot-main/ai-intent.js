@@ -1,4 +1,5 @@
 const shopping = require('./ai-shopping');
+const Nationwide = require('./nationwide-config.js');
 const {generatePreferredContent} = require('./ai-provider');
 
 async function understand(validation, configuration, fetcher = fetch, options = {}) {
@@ -70,10 +71,19 @@ function merge(local, semantic, messages, products) {
   if (local.isAllProvinces || local.exactRegions?.length > 1) {
     result.regionKeyword = null;
   } else if (semantic.exactRegion) {
-    const region=products.find(p=>shopping.normalize(p.region)===shopping.normalize(semantic.exactRegion))?.region;
-    if (region) {result.exactRegion=region;result.exactRegions=[region];result.regionKeyword=null;}
-  } else if (semantic.regionKeyword && ['Miền Bắc','Miền Trung','Miền Nam','Miền Tây','Tây Bắc','Tây Nguyên'].includes(semantic.regionKeyword)) {
-    result.regionKeyword=semantic.regionKeyword;result.exactRegion=null;result.exactRegions=[];
+    const province = Nationwide.resolveProvince(semantic.exactRegion);
+    if (province.status === 'MATCHED') {
+      result.exactRegion = province.province.canonicalName;
+      result.exactRegions = [province.province.canonicalName];
+      result.regionKeyword = null;
+    }
+  } else if (semantic.regionKeyword) {
+    const region = Nationwide.resolveRegionQuery(semantic.regionKeyword);
+    if (region.status === 'MATCHED') {
+      result.regionKeyword = region.canonicalName;
+      result.exactRegion = null;
+      result.exactRegions = [];
+    }
   }
   let category=semantic.categoryOrKeyword.trim();
   // A short answer chooses the shopping mode, not a new budget or product category.
