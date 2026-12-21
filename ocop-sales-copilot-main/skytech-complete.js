@@ -25,142 +25,23 @@
 
     'use strict';
 
-    // 1. SKYTECH LIGHT CONSTELLATION CANVAS (48 HẠT XANH DA TRỜI + KÉO TIA THEO CHUỘT 185PX)
+    // 1. CONSTELLATION CANVAS DISABLED FOR CLEAN IVORY MARKETPLACE
     function initSkyTechCanvas() {
-        let canvas = document.getElementById('skytech-canvas');
-        if (!canvas) {
-            canvas = document.createElement('canvas');
-            canvas.id = 'skytech-canvas';
-            document.body.prepend(canvas);
-        }
-
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
-
-        let width = canvas.width = window.innerWidth;
-        let height = canvas.height = window.innerHeight;
-
-        window.addEventListener('resize', () => {
-            width = canvas.width = window.innerWidth;
-            height = canvas.height = window.innerHeight;
-        });
-
-        const colors = ['#0284C7', '#38BDF8', '#7DD3FC', '#0369A1'];
-        const starCount = 20;
-        const stars = [];
-
-        for (let i = 0; i < starCount; i++) {
-            stars.push({
-                x: Math.random() * width,
-                y: Math.random() * height,
-                radius: Math.random() * 2 + 1,
-                color: colors[Math.floor(Math.random() * colors.length)],
-                vx: (Math.random() - 0.5) * 0.45,
-                vy: (Math.random() - 0.5) * 0.45,
-                alpha: Math.random() * 0.6 + 0.3,
-                alphaChange: (Math.random() * 0.01 + 0.005) * (Math.random() > 0.5 ? 1 : -1)
-            });
-        }
-
-        const mouse = { x: -9999, y: -9999, active: false };
-        window.addEventListener('mousemove', (e) => {
-            mouse.x = e.clientX;
-            mouse.y = e.clientY;
-            mouse.active = true;
-        });
-
-        window.addEventListener('mouseleave', () => {
-            mouse.active = false;
-            mouse.x = -9999;
-            mouse.y = -9999;
-        });
-
-        function animate() {
-            if (document.hidden) {
-                requestAnimationFrame(animate);
-                return;
-            }
-            ctx.clearRect(0, 0, width, height);
-
-            for (let i = 0; i < stars.length; i++) {
-                const s = stars[i];
-                s.x += s.vx;
-                s.y += s.vy;
-                if (s.x < 0) s.x = width;
-                if (s.x > width) s.x = 0;
-                if (s.y < 0) s.y = height;
-                if (s.y > height) s.y = 0;
-
-                s.alpha += s.alphaChange;
-                if (s.alpha > 0.85 || s.alpha < 0.25) {
-                    s.alphaChange = -s.alphaChange;
-                }
-
-                ctx.save();
-                ctx.globalAlpha = Math.max(0.1, Math.min(1, s.alpha));
-                ctx.fillStyle = s.color;
-                ctx.beginPath();
-                ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.restore();
-
-                // Nối các hạt gần nhau (< 85px)
-                for (let j = i + 1; j < stars.length; j++) {
-                    const s2 = stars[j];
-                    const dx = s.x - s2.x;
-                    const dy = s.y - s2.y;
-                    const dist = Math.hypot(dx, dy);
-                    if (dist < 85) {
-                        ctx.save();
-                        ctx.globalAlpha = (1 - dist / 85) * 0.15;
-                        ctx.strokeStyle = '#38BDF8';
-                        ctx.lineWidth = 0.6;
-                        ctx.beginPath();
-                        ctx.moveTo(s.x, s.y);
-                        ctx.lineTo(s2.x, s2.y);
-                        ctx.stroke();
-                        ctx.restore();
-                    }
-                }
-
-                // Phóng tia sáng xanh mảnh kết nối vào mũi chuột trong bán kính 185px
-                if (mouse.active) {
-                    const dx = s.x - mouse.x;
-                    const dy = s.y - mouse.y;
-                    const dist = Math.hypot(dx, dy);
-                    if (dist < 185) {
-                        ctx.save();
-                        const intensity = (1 - dist / 185);
-                        ctx.globalAlpha = intensity * 0.4;
-                        ctx.strokeStyle = 'rgba(2, 132, 199, 0.4)';
-                        ctx.lineWidth = 0.8;
-                        ctx.beginPath();
-                        ctx.moveTo(s.x, s.y);
-                        ctx.lineTo(mouse.x, mouse.y);
-                        ctx.stroke();
-                        ctx.restore();
-                    }
-                }
-            }
-
-            requestAnimationFrame(animate);
-        }
-
-        animate();
+        const existing = document.getElementById('skytech-canvas');
+        if (existing) existing.remove();
     }
 
-    // 2. TÁCH BIỆT HOÀN TOÀN MÀN HÌNH MỞ ĐẦU VÀ THANH HEADER BÊN TRONG
+    // 2. HEADER & STOREFRONT ALWAYS READY BY DEFAULT; ISOLATE ONLY IF INTRO EXPLICITLY OPENED
     function setupIntroHeaderIsolation() {
         if (window._introHeaderIsolationReady) return;
         window._introHeaderIsolationReady = true;
         function syncHeaderVisibility() {
             const intro = document.getElementById('ocop-intro-overlay');
             const headers = document.querySelectorAll('.storefront-header, #storefront-main-header');
-            const isIntroOpen = intro && !intro.classList.contains('hidden') && intro.style.display !== 'none';
-            const isBrowsing = document.body.classList.contains('catalog-browsing');
+            const isIntroOpen = intro && !intro.hidden && !intro.classList.contains('hidden') && intro.style.display !== 'none';
 
             headers.forEach(header => {
-                if (isIntroOpen || !isBrowsing) {
+                if (isIntroOpen) {
                     header.classList.add('hidden');
                     header.style.setProperty('display', 'none', 'important');
                     header.style.setProperty('visibility', 'hidden', 'important');
@@ -674,7 +555,7 @@
         const statusEl = document.getElementById('province-selection-status');
         if (statusEl) {
             statusEl.textContent = 'Đang hiển thị đặc sản & điểm bán OCOP tại: ' + provName;
-            statusEl.style.color = '#0284C7';
+            statusEl.style.color = '#14452F';
             statusEl.style.fontWeight = '800';
         }
 
@@ -727,9 +608,8 @@
 
         const statusEl = document.getElementById('province-selection-status');
         if (statusEl) {
-            statusEl.textContent = 'Chưa chọn tỉnh/thành • Hiển thị 252 đặc sản toàn quốc';
-            statusEl.textContent = 'Chưa chọn tỉnh/thành • Hiển thị 520+ đặc sản toàn quốc';
-            statusEl.style.color = '#0369A1';
+            statusEl.textContent = 'Đang xem toàn quốc • 252 đặc sản từ 63 tỉnh/thành';
+            statusEl.style.color = '#14452F';
             statusEl.style.fontWeight = '700';
         }
 
@@ -759,54 +639,57 @@
         }
 
         panel.classList.remove('hidden');
-        const stores = (window.OcopStores && typeof window.OcopStores.getStoresByProvince === 'function')
+        const rawStores = (window.OcopStores && typeof window.OcopStores.getStoresByProvince === 'function')
             ? window.OcopStores.getStoresByProvince(provinceName)
             : [];
+        const stores = rawStores.filter(s => s && (s.approved === true || s.approvalStatus === 'approved' || s.verificationStatus === 'approved'));
 
         if (!stores || stores.length === 0) {
             panel.innerHTML = `
-                <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200 text-sky-900 text-xs">
-                    <span class="font-bold">📍 Điểm bán ${provinceName}:</span> Chưa có điểm bán được duyệt và đối chiếu trong danh bạ nội bộ.
+                <div class="p-3.5 rounded-2xl border text-xs" style="background:#FAF7F2;border-color:#E3DACB;color:#525E55;">
+                    <span class="font-bold" style="color:#14452F;">📍 Điểm bán ${provinceName}:</span> Chưa có điểm bán được duyệt và đối chiếu trong danh bạ nội bộ.
                 </div>
             `;
             return;
         }
 
         panel.innerHTML = `
-            <div class="p-3.5 rounded-2xl bg-white border border-sky-200 shadow-sm space-y-3">
-                <div class="flex items-center justify-between border-b border-sky-100 pb-2">
-                    <h4 class="font-black text-xs text-sky-950 flex items-center gap-1.5 uppercase">
-                        <i class="fa-solid fa-store text-sky-600"></i>
-                        <span>Mạng Lưới Điểm Bán & Hợp Tác Xã OCOP — ${provinceName} (${stores.length})</span>
+            <div class="p-3.5 rounded-2xl bg-white border shadow-sm space-y-3" style="border-color:#E3DACB;">
+                <div class="flex items-center justify-between border-b pb-2" style="border-color:#E3DACB;">
+                    <h4 class="font-black text-xs flex items-center gap-1.5 uppercase" style="color:#14452F;">
+                        <i class="fa-solid fa-store" style="color:#7A5438;"></i>
+                        <span>Điểm bán OCOP — ${provinceName} (${stores.length})</span>
                     </h4>
-                    <span class="text-[10px] font-black bg-sky-100 text-sky-700 px-2 py-0.5 rounded-full">Đạt Chuẩn OCOP</span>
+                    <span class="text-[10px] font-black px-2 py-0.5 rounded-full" style="background:#E9F3EC;color:#14452F;">Đã xác minh</span>
                 </div>
+                <label class="sr-only" for="province-store-search">Tìm điểm bán theo tên, sản phẩm hoặc địa chỉ</label>
+                <input id="province-store-search" type="search" oninput="this.closest('#province-stores-panel').querySelectorAll('[data-province-store-card]').forEach(c=>{const q=(this.value||'').toLowerCase().trim();c.classList.toggle('hidden',Boolean(q)&&!c.textContent.toLowerCase().includes(q));})" class="w-full min-w-0 rounded-lg border px-3 py-2 text-xs outline-none" style="border-color:#CBBFA9;background:#FCF9F4;" placeholder="Tìm cửa hàng, sản phẩm hoặc địa chỉ đã xác minh">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 max-h-[360px] overflow-y-auto pr-1">
                     ${stores.map(s => `
-                        <div class="p-2.5 rounded-xl bg-sky-50/70 border border-sky-200/80 hover:border-sky-400 transition flex flex-col justify-between space-y-2 text-xs">
+                        <div data-province-store-card class="p-2.5 rounded-xl border transition flex flex-col justify-between space-y-2 text-xs" style="background:#FCF9F4;border-color:#E3DACB;">
                             <div class="space-y-1">
                                 <div class="flex items-start justify-between gap-1">
                                     <h5 class="font-bold text-slate-900 text-xs line-clamp-1" title="${s.primaryStore?.name || s.producerName}">
                                         ${s.primaryStore?.name || s.producerName}
                                     </h5>
-                                    <span class="bg-amber-100 text-amber-800 text-[9px] font-black px-1.5 py-0.5 rounded shrink-0">${s.stars || 4}★</span>
+                                    <span class="text-[9px] font-black px-1.5 py-0.5 rounded shrink-0" style="background:#FEF7E0;color:#7A5438;">${s.stars || 4}★</span>
                                 </div>
                                 <p class="text-[11px] text-slate-600 flex items-start gap-1">
-                                    <i class="fa-solid fa-location-dot text-rose-500 shrink-0 mt-0.5 text-[10px]"></i>
+                                    <i class="fa-solid fa-location-dot text-rose-600 shrink-0 mt-0.5 text-[10px]"></i>
                                     <span class="line-clamp-2">${s.primaryStore?.address || s.producerAddress || (provinceName + ', Việt Nam')}</span>
                                 </p>
                                 ${s.hotline ? `
                                     <p class="text-[11px] text-slate-600 flex items-center gap-1">
-                                        <i class="fa-solid fa-phone text-emerald-600 shrink-0 text-[10px]"></i>
+                                        <i class="fa-solid fa-phone shrink-0 text-[10px]" style="color:#14452F;"></i>
                                         <span class="font-mono font-bold text-slate-800">${s.hotline}</span>
                                         ${s.primaryStore?.hours ? `<span class="text-slate-400 ml-1">(${s.primaryStore.hours})</span>` : ''}
                                     </p>
                                 ` : ''}
                             </div>
-                            <div class="flex items-center justify-between gap-2 pt-1 border-t border-sky-200/50">
+                            <div class="flex items-center justify-between gap-2 pt-1 border-t" style="border-color:#E3DACB;">
                                 <span class="text-[10px] text-slate-500 truncate max-w-[150px]">${s.productName || ''}</span>
-                                <a href="${s.mapUrl || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((s.primaryStore?.name || s.producerName || provinceName) + ' OCOP'))}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-black bg-white hover:bg-sky-600 text-sky-700 hover:text-white border border-sky-300 transition shadow-2xs">
-                                    <i class="fa-solid fa-diamond-turn-right text-amber-500"></i>
+                                <a href="${s.mapUrl || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((s.primaryStore?.name || s.producerName || provinceName) + ' OCOP'))}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-black border transition" style="background:#FFFFFF;color:#14452F;border-color:#CBBFA9;">
+                                    <i class="fa-solid fa-diamond-turn-right" style="color:#C9931A;"></i>
                                     <span>Chỉ Đường</span>
                                 </a>
                             </div>
@@ -4363,7 +4246,7 @@ Bạn đang tìm món quà sức khỏe, sang trọng và đậm đà bản sắ
             img.style.display = 'none';
             if (!img.nextElementSibling || !img.nextElementSibling.classList.contains('chat-robot-avatar')) {
                 const icon = document.createElement('div');
-                icon.className = 'chat-robot-avatar w-7 h-7 rounded-full bg-sky-600 text-white flex items-center justify-center text-xs shadow shrink-0';
+                icon.className = 'chat-robot-avatar w-7 h-7 rounded-full bg-[#14452F] text-amber-300 flex items-center justify-center text-xs shadow shrink-0';
                 icon.innerHTML = '<i class="fa-solid fa-robot"></i>';
                 img.parentNode.insertBefore(icon, img.nextSibling);
             }
@@ -4380,59 +4263,8 @@ Bạn đang tìm món quà sức khỏe, sang trọng và đậm đà bản sắ
         }
     }
 
-    // 11. HÀM QUÉT TOÀN BỘ DOM ĐỔI MÀU TRIỆT ĐỂ (TRANSFORM ENTIRE WEB COLORS)
+    // 11. REMOVE LEGACY SKYTECH INLINE COLOR OVERRIDES (THEME NOW CONTROLLED BY CSS)
     function transformEntireWebColors() {
-        // 1. Quét 4 thẻ cam kết lớn: chữ tiêu đề thành #0C4A6E, mô tả thành #334155
-        document.querySelectorAll('#why-choose-us-section .grid > div, .why-pillar-card').forEach(card => {
-            const h = card.querySelector('h3, h4, [id*="i18n-why-pillar"]');
-            if (h) {
-                h.style.color = '#0C4A6E';
-                h.style.fontWeight = '800';
-            }
-            const p = card.querySelector('p');
-            if (p) {
-                p.style.color = '#334155';
-                p.style.fontWeight = '500';
-            }
-        });
-
-        // 2. Quét tiêu đề Sidebar: thành #0369A1
-        document.querySelectorAll('#catalog-sidebar h3, #catalog-sidebar h4').forEach(h => {
-            h.style.color = '#0369A1';
-            h.style.fontWeight = '800';
-        });
-
-        // 3. Quét hộp thông tin HTX/Showroom trong thẻ sản phẩm: thành #F0F9FF, tên HTX thành #0369A1, địa chỉ #1E293B, phone #047857
-        document.querySelectorAll('.product-card, #product-grid > div').forEach(card => {
-            card.style.background = '#FFFFFF';
-            card.style.borderColor = '#BAE6FD';
-
-            const storeBox = card.querySelector('.store-info-box, .product-card-store-box, div[class*="bg-slate-900"], div[class*="bg-black"], div[class*="bg-emerald-950"]');
-            if (storeBox) {
-                storeBox.style.background = '#F0F9FF';
-                storeBox.style.borderColor = '#BAE6FD';
-                storeBox.style.borderRadius = '12px';
-            }
-
-            const storeName = card.querySelector('.store-name');
-            if (storeName) {
-                storeName.style.color = '#0369A1';
-                storeName.style.fontWeight = '700';
-            }
-
-            const storeAddr = card.querySelector('.store-address');
-            if (storeAddr) {
-                storeAddr.style.color = '#1E293B';
-            }
-
-            const storePhone = card.querySelector('.store-phone');
-            if (storePhone) {
-                storePhone.style.color = '#047857';
-                storePhone.style.fontWeight = '700';
-            }
-        });
-
-        // 4. Xóa vĩnh viễn thanh dock nổi dưới đáy
         document.querySelectorAll('.bottom-judge-dock, .admin-bottom-dock').forEach(el => el.remove());
     }
 
@@ -4780,10 +4612,10 @@ Bạn đang tìm món quà sức khỏe, sang trọng và đậm đà bản sắ
             if (btn) {
                 if (i === index) {
                     btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-black shadow-xs cursor-pointer transition';
-                    btn.style.cssText = 'background: #0284C7 !important; color: #FFFFFF !important; border: 1px solid #0284C7 !important;';
+                    btn.style.cssText = 'background: #14452F !important; color: #FFFFFF !important; border: 1px solid #14452F !important;';
                 } else {
                     btn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition';
-                    btn.style.cssText = 'background: #F0F9FF !important; color: #075985 !important; border: 1px solid #BAE6FD !important;';
+                    btn.style.cssText = 'background: #FAF7F2 !important; color: #14452F !important; border: 1px solid #CBBFA9 !important;';
                 }
             }
         }

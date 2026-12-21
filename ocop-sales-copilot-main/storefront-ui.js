@@ -133,7 +133,7 @@
             actions.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin-top:12px';
             for (const [label,prompt] of supportActions) {
                 const button=document.createElement('button');button.type='button';button.textContent=label;
-                button.style.cssText='padding:8px 10px;border:1px solid #7dd3fc;border-radius:10px;background:#e0f2fe;color:#0c4a6e;font-size:12px;font-weight:700';
+                button.style.cssText='padding:8px 10px;border:1px solid #CBBFA9;border-radius:10px;background:#E9F3EC;color:#14452F;font-size:12px;font-weight:700;cursor:pointer';
                 button.onclick=()=>sendSupportPrompt(prompt);
                 actions.append(button);
             }

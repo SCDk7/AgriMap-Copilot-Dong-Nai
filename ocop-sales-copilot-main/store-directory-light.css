@@ -1,4 +1,4 @@
-/* Pale blue directory theme; keep the backdrop and map layers intact. */
+/* Warm Ivory & Forest Green directory theme; keep the backdrop and map layers intact. */
 #ocop-all-stores-modal {
     position: fixed !important;
     inset: 0 !important;
@@ -17,9 +17,9 @@
     overscroll-behavior: contain;
 }
 #ocop-all-stores-modal > .store-directory-panel.relative.bg-white {
-    background: #e0f2fe !important;
-    border-color: #7dd3fc !important;
-    color: #0f172a !important;
+    background: #FAF7F2 !important;
+    border-color: #CBBFA9 !important;
+    color: #1C241E !important;
     color-scheme: light;
 }
 #ocop-all-stores-modal .store-directory-panel p,
@@ -29,37 +29,37 @@
 #ocop-all-stores-modal .store-directory-panel h4,
 #ocop-all-stores-modal .store-directory-panel h5,
 #ocop-all-stores-modal .store-directory-panel strong {
-    color: #0f172a !important;
-    -webkit-text-fill-color: #0f172a !important;
+    color: #1C241E !important;
+    -webkit-text-fill-color: #1C241E !important;
     text-shadow: none !important;
 }
 #ocop-all-stores-modal .store-directory-panel [class*="bg-gradient"] {
-    background: #dbeafe !important;
-    border-color: #93c5fd !important;
+    background: #E9F3EC !important;
+    border-color: #B7D4C1 !important;
 }
 #ocop-all-stores-modal .store-directory-panel .bg-white {
-    background: #f0f9ff !important;
-    border-color: #bae6fd !important;
+    background: #FFFFFF !important;
+    border-color: #E3DACB !important;
 }
 #ocop-all-stores-modal .store-directory-panel #store-modal-search {
     background: #ffffff !important;
-    color: #0f172a !important;
-    border-color: #7dd3fc !important;
-    caret-color: #0f172a;
+    color: #1C241E !important;
+    border-color: #CBBFA9 !important;
+    caret-color: #14452F;
 }
 #ocop-all-stores-modal .store-directory-panel #store-modal-search::placeholder {
-    color: #475569 !important;
+    color: #525E55 !important;
     opacity: 1;
 }
 #ocop-all-stores-modal .store-directory-panel button {
-    background: #bae6fd !important;
-    border: 1px solid #7dd3fc !important;
-    color: #0c4a6e !important;
+    background: #E9F3EC !important;
+    border: 1px solid #B7D4C1 !important;
+    color: #14452F !important;
 }
-#ocop-all-stores-modal .store-directory-panel button:hover { background: #7dd3fc !important; }
+#ocop-all-stores-modal .store-directory-panel button:hover { background: #D5E8DC !important; }
 #ocop-all-stores-modal .store-directory-panel a,
 #ocop-all-stores-modal .store-directory-panel a i {
-    color: #0369a1 !important;
-    -webkit-text-fill-color: #0369a1 !important;
+    color: #14452F !important;
+    -webkit-text-fill-color: #14452F !important;
 }
 #ocop-all-stores-modal .store-directory-panel a:hover { text-decoration: underline; }
