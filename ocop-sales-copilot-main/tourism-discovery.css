@@ -1,0 +1,30 @@
+.tourism-discovery-panel { margin-top: .85rem; padding: 1rem; border: 1px solid #bae6fd; border-radius: 1rem; background: linear-gradient(135deg,#f0f9ff,#fff); color: #0f172a; }
+.tourism-discovery-heading, .tourism-itinerary-header { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.tourism-detail-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .35rem; }
+.tourism-eyebrow { margin: 0 0 .2rem; color: #0369a1; font-size: .65rem; font-weight: 900; letter-spacing: .12em; }
+.tourism-discovery-heading h3 { margin: 0; color: #082f49; font-size: 1rem; }
+.tourism-secondary-action, .tourism-itinerary-header button { border: 1px solid #7dd3fc; border-radius: .65rem; padding: .5rem .7rem; background: #fff; color: #075985; font-size: .72rem; font-weight: 800; cursor: pointer; }
+.tourism-discovery-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) 11rem; gap: .5rem; margin: .8rem 0; }
+.tourism-discovery-toolbar input, .tourism-discovery-toolbar select { min-height: 2.5rem; border: 1px solid #bae6fd; border-radius: .65rem; padding: .55rem .7rem; background: #fff; color: #0f172a; outline: none; }
+.tourism-discovery-toolbar input:focus, .tourism-discovery-toolbar select:focus { border-color: #0284c7; box-shadow: 0 0 0 3px rgb(14 165 233 / 15%); }
+.tourism-discovery-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(15rem, 1fr); gap: .75rem; }
+.tourism-place-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(15rem,1fr)); gap: .6rem; max-height: 22rem; overflow: auto; }
+.tourism-place-card { display: flex; flex-direction: column; gap: .35rem; border: 1px solid #e0f2fe; border-radius: .8rem; padding: .75rem; background: #fff; box-shadow: 0 4px 12px rgb(15 23 42 / 5%); }
+.tourism-place-card.is-selected { border-color: #0284c7; box-shadow: 0 0 0 2px rgb(14 165 233 / 16%); }
+.tourism-place-card h4 { margin: 0; color: #0c4a6e; font-size: .85rem; }
+.tourism-place-card p { margin: 0; color: #475569; font-size: .72rem; line-height: 1.45; }
+.tourism-place-meta { color: #0369a1; font-size: .65rem; font-weight: 800; }
+.tourism-place-actions { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: auto; padding-top: .25rem; }
+.tourism-place-actions button, .tourism-place-actions a { border: 0; border-radius: .55rem; padding: .45rem .6rem; background: #0369a1; color: #fff; font-size: .68rem; font-weight: 800; text-decoration: none; cursor: pointer; }
+.tourism-place-actions .tourism-add { background: #16a34a; }
+.tourism-itinerary { min-width: 0; border: 1px solid #dbeafe; border-radius: .8rem; padding: .75rem; background: rgb(255 255 255 / 80%); }
+.tourism-muted { margin: .75rem 0; color: #64748b; font-size: .72rem; line-height: 1.5; }
+.tourism-itinerary-stops { display: grid; gap: .45rem; margin: .7rem 0; padding-left: 1.35rem; }
+.tourism-itinerary-stops li { color: #334155; font-size: .72rem; }
+.tourism-itinerary-stops button { float: right; border: 0; background: transparent; color: #be123c; cursor: pointer; font-size: .7rem; }
+.tourism-route-link { display: inline-block; color: #0369a1; font-size: .72rem; font-weight: 800; text-decoration: underline; }
+@media (max-width: 720px) { .tourism-discovery-heading { align-items: flex-start; flex-direction: column; } .tourism-discovery-toolbar, .tourism-discovery-layout { grid-template-columns: 1fr; } .tourism-place-list { max-height: none; } }
+#province-map.is-tourism-detail { height: clamp(390px, 62vh, 700px) !important; min-height: 390px !important; }
+.province-map.is-tourism-detail .province-island-inset,
+.province-map.is-tourism-detail .sovereign-island-marker { display: none !important; }
+@media (max-width: 720px) { #province-map.is-tourism-detail { height: 58vh !important; min-height: 330px !important; } .tourism-detail-actions { justify-content: flex-start; } }
