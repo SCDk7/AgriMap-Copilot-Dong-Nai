@@ -743,12 +743,13 @@ body > .storefront-header {
     object-fit: cover;
 }
 
-.ocop-hero-voucher-strip {
+.ocop-promo-card {
     margin: 0;
-    padding: 0.9rem 1rem;
-    border-radius: 16px;
-    background: rgba(255, 255, 255, 0.72);
+    padding: 1.15rem 1.25rem;
+    border-radius: 18px;
+    background: var(--ocop-surface);
     border: 1px solid var(--ocop-border);
+    box-shadow: var(--ocop-shadow-sm);
 }
 
 .voucher-save-btn {
