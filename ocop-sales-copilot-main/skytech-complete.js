@@ -4723,45 +4723,57 @@ Bạn đang tìm món quà sức khỏe, sang trọng và đậm đà bản sắ
     // =========================================================================
     // HERO SHOWCASE & PROMOTIONS ENGINE
     // =========================================================================
-    const HERO_FEATURED_ITEMS = [
-        {
-            id: 506,
-            name: 'Trà khổ qua rừng túi lọc Hiệp Vân - Đặc sản Long Khánh, Đồng Nai (OCOP 4 Sao)',
-            region: 'Đồng Nai • OCOP 4★',
-            price: '160.000 ₫',
-            origPrice: '195.000 ₫',
-            discount: '-18%',
-            img: 'images/catalog/web-latest-171.jpg',
-            badge: '★ TINH HOA NÔNG SẢN VIỆT',
-            tag: '🔥 TOP 1 BÁN CHẠY'
-        },
-        {
-            id: 336,
-            name: 'Trà Phúc / Trà Lộc / Trà Thọ - Tinh hoa đặc sản Thủ Đô (OCOP 5 Sao)',
-            region: 'Hà Nội • OCOP 5★',
-            price: '1.850.000 ₫',
-            origPrice: '2.000.000 ₫',
-            discount: '-8%',
-            img: 'images/catalog/web-latest-1.jpg',
-            badge: '★ OCOP 5 SAO QUỐC GIA',
-            tag: '👑 QUÀ BIẾU CAO CẤP'
-        },
-        {
-            id: 340,
-            name: 'Trà xanh cổ thụ Phìn Hồ hộp 100g - Chè di sản Hoàng Su Phì (OCOP 5 Sao)',
-            region: 'Hà Giang • OCOP 5★',
-            price: '520.000 ₫',
-            origPrice: '600.000 ₫',
-            discount: '-13%',
-            img: 'images/p2.jpg',
-            badge: '★ CHÈ CỔ THỤ DI SẢN',
-            tag: '⚡ DEAL HÔM NAY'
+    const HERO_FEATURED_ITEMS = (() => {
+        const catalogue = Array.isArray(window.PRODUCTS) ? window.PRODUCTS : [];
+        const selected = [];
+        const seenProvinces = new Set();
+        for (const product of catalogue) {
+            if (!Number.isInteger(Number(product.id)) || !product.name || !product.img ||
+                !Number.isFinite(Number(product.priceMax || product.price))) continue;
+            const province = typeof product.region === 'string' ? product.region.trim() : '';
+            if (!province || seenProvinces.has(province)) continue;
+            seenProvinces.add(province);
+            selected.push({
+                id: Number(product.id),
+                name: product.name,
+                nameEn: product.nameEn,
+                region: province,
+                stars: Number.isFinite(Number(product.stars)) ? Number(product.stars) : null,
+                rating: Number.isFinite(Number(product.rating)) ? Number(product.rating) : null,
+                reviews: Number.isFinite(Number(product.reviews)) ? Number(product.reviews) : 0,
+                price: Number(product.priceMax || product.price),
+                priceIsReference: product.priceIsReference === true,
+                img: product.img,
+                imageIsSample: product.imageIsSample === true
+            });
+            if (selected.length === 3) break;
         }
-    ];
+        return selected;
+    })();
 
+    let currentHeroFeaturedIndex = 0;
     window.selectHeroFeaturedProduct = function (index) {
         const item = HERO_FEATURED_ITEMS[index];
         if (!item) return;
+        currentHeroFeaturedIndex = index;
+        const language = document.documentElement.lang || 'vi';
+        const labels = {
+            vi: { sample: 'Ảnh minh họa', product: 'Sản phẩm trong danh mục', tag: 'Thông tin danh mục', priceReference: 'Giá tham khảo', priceListed: 'Giá theo danh mục', stars: 'sao theo danh mục', noReviews: 'Chưa có đánh giá', banner: 'Thông tin sản phẩm được lấy từ danh mục hiện có.' },
+            en: { sample: 'Illustrative image', product: 'Catalogue product', tag: 'Catalogue information', priceReference: 'Reference price', priceListed: 'Catalogue price', stars: 'catalogue stars', noReviews: 'No reviews yet', banner: 'Product details are shown as listed in the current catalogue.' },
+            zh: { sample: '示意图片', product: '目录产品', tag: '目录信息', priceReference: '参考价格', priceListed: '目录价格', stars: '目录星级信息', noReviews: '暂无评价', banner: '产品信息来自现有目录。' },
+            ko: { sample: '예시 이미지', product: '카탈로그 상품', tag: '카탈로그 정보', priceReference: '참고 가격', priceListed: '카탈로그 가격', stars: '카탈로그 별점 정보', noReviews: '리뷰 없음', banner: '상품 정보는 현재 카탈로그에 기재된 내용입니다.' },
+            ja: { sample: 'イメージ画像', product: 'カタログ商品', tag: 'カタログ情報', priceReference: '参考価格', priceListed: 'カタログ価格', stars: 'カタログ記載の星評価', noReviews: 'レビューはありません', banner: '商品情報は現在のカタログに記載された内容です。' }
+        }[language] || null;
+        const copy = labels || {
+            sample: 'Ảnh minh họa',
+            product: 'Sản phẩm trong danh mục',
+            tag: 'Thông tin danh mục',
+            priceReference: 'Giá tham khảo',
+            priceListed: 'Giá theo danh mục',
+            stars: 'sao theo danh mục',
+            noReviews: 'Chưa có đánh giá',
+            banner: 'Thông tin sản phẩm được lấy từ danh mục hiện có.'
+        };
 
         for (let i = 0; i < HERO_FEATURED_ITEMS.length; i++) {
             const btn = document.getElementById('hero-tab-btn-' + i);
@@ -4780,28 +4792,59 @@ Bạn đang tìm món quà sức khỏe, sang trọng và đậm đà bản sắ
         if (img) {
             img.src = item.img;
             img.alt = item.name;
+            img.dataset.productId = String(item.id);
         }
 
         const badge = document.getElementById('i18n-hero-badge-tag');
-        if (badge) badge.textContent = item.badge;
+        if (badge) badge.textContent = item.imageIsSample ? copy.sample : copy.product;
 
         const tag = document.getElementById('hero-feat-tag');
-        if (tag) tag.textContent = item.tag;
+        if (tag) tag.textContent = item.imageIsSample ? copy.sample : copy.tag;
+        const banner = document.getElementById('i18n-hero-banner-sub');
+        if (banner) banner.textContent = copy.banner;
 
         const title = document.getElementById('hero-feat-title');
-        if (title) title.textContent = item.name;
+        const localizedName = window.getProductName ? window.getProductName(item) : (item.nameEn && document.documentElement.lang !== 'vi' ? item.nameEn : item.name);
+        if (title) title.textContent = localizedName;
 
         const region = document.getElementById('hero-feat-region');
-        if (region) region.textContent = item.region;
+        if (region) region.textContent = item.stars
+            ? `${item.region} · ${item.stars} ${copy.stars}`
+            : item.region;
 
         const price = document.getElementById('hero-feat-price');
-        if (price) price.textContent = item.price;
+        if (price) price.textContent = `${item.price.toLocaleString('vi-VN')} ₫`;
 
         const origPrice = document.getElementById('hero-feat-orig-price');
-        if (origPrice) origPrice.textContent = item.origPrice;
+        if (origPrice) origPrice.hidden = true;
+        const priceContext = document.getElementById('hero-feat-price-context');
+        if (priceContext) priceContext.textContent = item.priceIsReference ? copy.priceReference : copy.priceListed;
 
         const discount = document.getElementById('hero-feat-discount');
-        if (discount) discount.textContent = item.discount;
+        if (discount) {
+            discount.hidden = true;
+            discount.textContent = '';
+        }
+        const rating = document.getElementById('hero-feat-rating');
+        if (rating) {
+            const reviewText = item.rating && item.reviews
+                ? `${item.rating.toFixed(1)}/5 (${item.reviews})`
+                : copy.noReviews;
+            rating.textContent = reviewText;
+        }
+        const tab = document.getElementById('hero-tab-btn-' + index);
+        if (tab) {
+            tab.textContent = item.region;
+            tab.title = localizedName;
+        }
+        for (let i = 0; i < HERO_FEATURED_ITEMS.length; i++) {
+            const tabButton = document.getElementById('hero-tab-btn-' + i);
+            if (tabButton && HERO_FEATURED_ITEMS[i]) {
+                tabButton.textContent = HERO_FEATURED_ITEMS[i].region;
+                tabButton.title = HERO_FEATURED_ITEMS[i].name;
+                tabButton.hidden = false;
+            }
+        }
 
         const buyBtn = document.getElementById('hero-feat-buy-btn');
         if (buyBtn) buyBtn.setAttribute('onclick', 'addToCart(' + item.id + ');');
@@ -4812,6 +4855,9 @@ Bạn đang tìm món quà sức khỏe, sang trọng và đậm đà bản sắ
         const aiBtn = document.getElementById('hero-feat-ai-btn');
         if (aiBtn) aiBtn.setAttribute('onclick', 'consultProductWithAI(' + item.id + ');');
     };
+    window.refreshHeroFeaturedProduct = () => window.selectHeroFeaturedProduct(currentHeroFeaturedIndex);
+    if (HERO_FEATURED_ITEMS.length) window.selectHeroFeaturedProduct(0);
+    else document.getElementById('featured-product-card')?.classList.add('hidden');
 
     window.copyHeroVoucher = function (code, desc, btnEl) {
         try {

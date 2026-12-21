@@ -312,7 +312,7 @@ test('Technical metrics, Hero product card, and Chatbot AI 5-language sync valid
 
     // PHẦN 4: 3 Nút Hành động Lớn (Hero Action Buttons) sang 5 thứ tiếng
     assert(html.includes('AI Quản Trị Tài Chính') && html.includes('AI Financial Dashboard') && html.includes('AI 财务看板') && html.includes('AI 재무 대시보드') && html.includes('AI財務ダッシュボード'), 'Hero Action Button 1 (Dashboard) 5 languages');
-    assert(html.includes('Mạng Lưới Điểm Bán OCOP') && html.includes('OCOP Showroom Network') && html.includes('OCOP 展厅网络') && html.includes('OCOP 쇼룸 네트워크') && html.includes('OCOPショールームネットワーク'), 'Hero Action Button 2 (Stores) 5 languages');
+    assert(html.includes("vi: 'Bản đồ OCOP Việt Nam'") && html.includes("en: 'Vietnam OCOP map'") && html.includes("zh: '越南 OCOP 地图'") && html.includes("ko: '베트남 OCOP 지도'") && html.includes("ja: 'ベトナムOCOPマップ'") && html.includes("getElementById('province-map')?.scrollIntoView"), 'Hero Action Button 2 opens the nationwide map in 5 languages');
     assert(html.includes('Hồ Sơ Đề Án Challenge 2026') && html.includes('Challenge 2026 Project File') && html.includes('2026 挑战赛方案') && html.includes('2026 챌린지 프로젝트') && html.includes('2026 チャレンジプロジェクト'), 'Hero Action Button 3 (Proposal) 5 languages');
 
     // Server OCOP product name rule

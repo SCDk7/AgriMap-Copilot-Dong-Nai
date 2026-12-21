@@ -58,6 +58,10 @@
     }
     function featuredProduct() {
         const image = document.getElementById('hero-product-img');
+        const selectedId = Number(image?.dataset.productId);
+        if (Number.isInteger(selectedId)) {
+            return (root.PRODUCTS || []).find(product => Number(product.id) === selectedId);
+        }
         const path = image?.getAttribute('src');
         return (root.PRODUCTS || []).find(product => product.img === path);
     }

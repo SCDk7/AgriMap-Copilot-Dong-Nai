@@ -39,6 +39,8 @@ const OcopStores = require('./ocop-stores.js');
 const AIBusinessKnowledge = require('./ai-business-knowledge.js');
 const { kpiSyncService } = require('./kpi-sync-service.js');
 const Nationwide = require('./nationwide-config.js');
+const ProductSearch = require('./product-search.js');
+const { filterProducts: filterCatalogProducts } = require('./catalog-filters.js');
 
 function loadEnvironmentFile() {
   const environmentFile = path.join(__dirname, '.env');
@@ -1127,6 +1129,16 @@ function filterProductsByIntent(products = [], intent = {}) {
     }
   }
 
+  const catalogScope = intent.catalogScope || {};
+  if (catalogScope.provinceId) applyGeographicScope([catalogScope.provinceId]);
+  if (catalogScope.regionId) {
+    const region = Nationwide.regions.find(item => item.regionId === catalogScope.regionId);
+    applyGeographicScope(region ? region.provinceIds : []);
+  }
+  if (catalogScope.macroRegion) {
+    applyGeographicScope(Nationwide.getMacroProvinceIds(catalogScope.macroRegion));
+  }
+
   if (intent.maxPrice !== null) {
     const byPrice = matched.filter(p => Number.isFinite(p.price) && p.price <= intent.maxPrice);
     matched = byPrice;
@@ -1225,6 +1237,34 @@ async function handleAIChatRequest(req, res) {
     : aiWebsiteCatalog.products;
   const validation = validateAIRequest({ ...requestBody, products: requestProducts });
   if (validation.error) return res.status(400).json({ error: validation.error });
+  const validateCatalogRequestScope = scope => {
+    if (scope === undefined || scope === null) return { scope: null };
+    if (typeof scope !== 'object' || Array.isArray(scope)) return { error: 'Invalid catalogue scope.' };
+    const resolved = {};
+    if (scope.provinceId !== undefined && scope.provinceId !== null && scope.provinceId !== '') {
+      if (typeof scope.provinceId !== 'string' ||
+          Nationwide.resolveProvince({ provinceId: scope.provinceId }).status !== 'MATCHED') {
+        return { error: 'Unknown provinceId in catalogue scope.' };
+      }
+      resolved.provinceId = scope.provinceId;
+    }
+    if (scope.regionId !== undefined && scope.regionId !== null && scope.regionId !== '') {
+      if (typeof scope.regionId !== 'string' ||
+          !Nationwide.regions.some(region => region.regionId === scope.regionId)) {
+        return { error: 'Unknown regionId in catalogue scope.' };
+      }
+      resolved.regionId = scope.regionId;
+    }
+    if (scope.macroRegion !== undefined && scope.macroRegion !== null && scope.macroRegion !== '') {
+      if (!['bac', 'trung', 'nam'].includes(scope.macroRegion)) {
+        return { error: 'Unknown macroRegion in catalogue scope.' };
+      }
+      resolved.macroRegion = scope.macroRegion;
+    }
+    return { scope: resolved };
+  };
+  const catalogScope = validateCatalogRequestScope(requestBody.catalogScope);
+  if (catalogScope.error) return res.status(400).json({ error: catalogScope.error });
   const hasImageAttachments = Array.isArray(requestBody.imageIds) && requestBody.imageIds.length > 0;
   // The canonical catalog is nationwide. Keep the full validated catalog here;
   // province and region scope is resolved from the user's query below.
@@ -1232,6 +1272,7 @@ async function handleAIChatRequest(req, res) {
     language:validation.language,hasImages:Array.isArray(requestBody.imageIds)&&requestBody.imageIds.length>0,extract:extractSearchIntents
   });
   const localIntent = analysis.intent;
+  localIntent.catalogScope = catalogScope.scope;
   const commerceMetadata=commerceShopping.describe(validation.messages[validation.messages.length-1].text);
   const replyJSON=res.json.bind(res);
   res.json=body=>replyJSON({...body,commerceAgent:commerceMetadata,requestAnalysis:{...analysis.summary,needsClarification:Boolean(analysis.summary.needsClarification||body.understandingStatus==='needs_clarification')}});
@@ -1258,7 +1299,7 @@ async function handleAIChatRequest(req, res) {
   const supportRequest=localIntent.isComplaint||localIntent.isCSKH;
   const customerQuestionReply=!attachedImages.length&&!supportRequest&&typeof CustomerQuestionGuide!=='undefined'&&CustomerQuestionGuide.answer(lastMessage.text,validation.products,validation.language,validation.messages.slice(0,-1));
   if(customerQuestionReply)return res.json({...customerQuestionReply,imageIds});
-  const commerceReply=!attachedImages.length&&!supportRequest&&commerceShopping.localReply({query:lastMessage.text,products:validation.products,intent:localIntent,language:validation.language});
+  const commerceReply=!attachedImages.length&&!supportRequest&&commerceShopping.localReply({query:lastMessage.text,products:filterProductsByIntent(validation.products,localIntent),intent:localIntent,language:validation.language});
   if(commerceReply)return res.json({...commerceReply,imageIds});
   const productCodeReply=!attachedImages.length&&!supportRequest&&CatalogFacts.isProductCodeQuestion?.(lastMessage.text)&&CatalogFacts.answer(lastMessage.text,validation.products,validation.language,validation.messages.slice(0,-1));
   if(productCodeReply)return res.json({...productCodeReply,imageIds});
@@ -1331,6 +1372,7 @@ async function handleAIChatRequest(req, res) {
   );
   const lastUserMessage = validation.messages[validation.messages.length - 1].text;
   const userIntent = AIIntent.merge(localIntent,semanticIntent,validation.messages,validation.products);
+  userIntent.catalogScope = catalogScope.scope;
   if (semanticIntent) analysis.summary.source='model_and_catalog';
   if (supportRequest) {
     userIntent.isComplaint=localIntent.isComplaint;
@@ -1469,6 +1511,64 @@ app.get('/api/ocop/provinces', (req, res) => {
     provinces: Nationwide.provinces,
     regions: Nationwide.regions,
     aliasConflicts: Nationwide.aliasConflicts
+  });
+});
+
+app.get('/api/ocop/products', (req, res) => {
+  const allowedParams = ['provinceId', 'regionId', 'category', 'stars', 'minPrice', 'maxPrice', 'q'];
+  for (const key of allowedParams) {
+    if (req.query[key] !== undefined && typeof req.query[key] !== 'string') {
+      return res.status(400).json({ error: `Invalid ${key} filter.` });
+    }
+  }
+
+  const provinceId = req.query.provinceId || null;
+  const regionId = req.query.regionId || null;
+  if (provinceId && Nationwide.resolveProvince({ provinceId }).status !== 'MATCHED') {
+    return res.status(400).json({ error: 'Unknown provinceId filter.' });
+  }
+  if (regionId && !Nationwide.regions.some(region => region.regionId === regionId)) {
+    return res.status(400).json({ error: 'Unknown regionId filter.' });
+  }
+  const categories = new Set(defaultProducts.map(product => product.category).filter(Boolean));
+  const category = req.query.category || null;
+  if (category && category !== 'all' && !categories.has(category) && !['4star', '5star'].includes(category)) {
+    return res.status(400).json({ error: 'Unknown category filter.' });
+  }
+  const stars = req.query.stars || null;
+  if (stars && !['3', '4', '5'].includes(stars)) {
+    return res.status(400).json({ error: 'Invalid stars filter.' });
+  }
+  const priceFilter = value => {
+    if (value === undefined || value === '') return null;
+    const number = Number(value);
+    return Number.isFinite(number) && number >= 0 ? number : NaN;
+  };
+  const minPrice = priceFilter(req.query.minPrice);
+  const maxPrice = priceFilter(req.query.maxPrice);
+  if (Number.isNaN(minPrice) || Number.isNaN(maxPrice) ||
+      (minPrice !== null && maxPrice !== null && minPrice > maxPrice)) {
+    return res.status(400).json({ error: 'Invalid price range.' });
+  }
+  const query = req.query.q || '';
+  if (query.length > 120) return res.status(400).json({ error: 'Search query is too long.' });
+
+  const products = filterCatalogProducts(defaultProducts, {
+    provinceId,
+    regionId,
+    category,
+    stars,
+    minPrice,
+    maxPrice,
+    query
+  }, Nationwide, ProductSearch);
+  res.setHeader('Cache-Control', 'no-store');
+  return res.json({
+    scope: 'nationwide',
+    provinceId,
+    regionId,
+    count: products.length,
+    products
   });
 });
 

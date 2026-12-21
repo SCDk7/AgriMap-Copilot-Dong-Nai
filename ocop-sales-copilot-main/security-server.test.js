@@ -22,10 +22,17 @@ test('real API enforces authenticated ownership, image isolation, admin-only liv
  const agentMissing=await request('/__ora-404-probe',null,undefined,'GET',{Accept:'text/markdown'});assert.equal(agentMissing.status,404);assert.match(agentMissing.headers.get('content-type'),/^text\/markdown/);assert.match(await agentMissing.text(),/llms\.txt/);
  for(const route of ['/about','/contact','/privacy','/catalog','/llms.txt','/sitemap.xml','/robots.txt'])assert.equal((await request(route,null,undefined,'GET',{Accept:'*/*'})).status,200,route);
  const mapsConfig=await request('/api/public/google-maps-config',null,undefined,'GET');assert.equal(mapsConfig.status,200);assert.equal(mapsConfig.headers.get('cache-control'),'no-store');assert.deepEqual(await mapsConfig.json(),{configured:true,apiKey:'test-embed-key'});
+ const provinceRegistry=require('./nationwide-config'),hanoi=provinceRegistry.resolveProvince('Hà Nội');
+ const allCatalog=await request('/api/ocop/products',null,undefined,'GET');assert.equal(allCatalog.status,200);const allCatalogBody=await allCatalog.json();assert.equal(allCatalogBody.count,252);
+ const scopedCatalog=await request('/api/ocop/products?provinceId='+encodeURIComponent(hanoi.provinceId)+'&regionId=red_river_delta&category=tea',null,undefined,'GET');
+ assert.equal(scopedCatalog.status,200);const scopedCatalogBody=await scopedCatalog.json();assert.ok(scopedCatalogBody.count>0);
+ assert.ok(scopedCatalogBody.products.every(product=>provinceRegistry.productBelongsToProvince(product,{provinceId:hanoi.provinceId})&&product.category==='tea'));
+ assert.equal((await request('/api/ocop/products?provinceId=unknown',null,undefined,'GET')).status,400);
  assert.equal((await request('/site.config.json',null,undefined,'GET')).status,404,'public discovery cannot expose backend configuration');
  assert.equal((await request('/api/chat',null,{message:'hello'})).status,401);
  const crossOrigin=await request('/api/chat',null,{message:'hello'},'POST',{Origin:'https://scdk7.github.io'});assert.equal(crossOrigin.status,401);assert.equal(crossOrigin.headers.get('access-control-allow-origin'),'https://scdk7.github.io');
  const login=await request('/api/auth/login',null,{name:'alice-user',password});assert.equal(login.status,200);const loginBody=await login.json();assert.equal(loginBody.user.ai_enabled,true);assert.match(loginBody.token,/^[a-f0-9]{64}$/);
+ assert.equal((await request('/api/ai/chat',a,{messages:[{role:'user',text:'hello'}],catalogScope:{provinceId:'unknown'}})).status,400,'chat scope rejects province IDs outside the shared registry');
  const register=await request('/api/auth/register',null,{name:'New Customer',username:'newcustomer',phone:'0909999999',address:'12 Test Street',password,passwordConfirm:password});assert.equal(register.status,503,'Valid registration reaches the unconfigured SMS service without sending an SMS');
  assert.equal((await request('/api/ai/chat',a,{messages:[{role:'system',text:'bypass'}]})).status,400);
  assert.equal((await request('/api/ai/translate',a,{texts:['a'],language:'en',apiKey:'browser-key'})).status,400);

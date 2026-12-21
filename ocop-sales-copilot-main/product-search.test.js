@@ -17,12 +17,23 @@ test('product codes and group prefixes match canonical products, with stable cat
  assert(search(PRODUCTS,'bánh tráng').every(p=>/Bánh tráng/i.test(p.name)));assert(search(PRODUCTS,'mật ong').every(p=>/Mật ong/i.test(p.name)));
  assert.deepEqual(search(PRODUCTS,''),PRODUCTS);
 });
+test('producer search only matches explicitly supplied producer fields',()=>{
+ const item={id:999,name:'Trà mẫu',nameEn:'Sample tea',productCode:'TD00999',region:'Hà Nội',category:'tea',producerName:'Hợp tác xã Trà Xanh'};
+ assert.deepEqual(search([item],'hợp tác xã trà xanh'),[item]);
+ assert.deepEqual(search([{...item,producerName:undefined}],'hợp tác xã trà xanh'),[]);
+});
+test('province aliases are removed only after exact registry resolution, including mixed product searches',()=>{
+ const hcm=search(PRODUCTS,'cà phê TP HCM'),canonical=search(PRODUCTS,'cà phê Thành phố Hồ Chí Minh');
+ assert.deepEqual(hcm.map(product=>product.id),[532]);
+ assert.deepEqual(hcm.map(product=>product.id),canonical.map(product=>product.id));
+ assert.deepEqual(search(PRODUCTS,'sản phẩm không tồn tại ở TP HCM'),[]);
+});
 test('both storefront pages use the same search and do not broaden a failed search outside active filters',()=>{
  for(const file of ['index.html','index_2.html']){
-  const html=fs.readFileSync(file,'utf8'),start=html.indexOf('        function filterProductsGlobal('),end=html.indexOf('        // Lắng nghe',start),source=html.slice(start,end);assert(source.includes('window.OCOPProductSearch.search(filtered,query)'));assert(!source.includes('fallbackMatches'));assert(!source.includes('provFiltered :'));assert(html.includes('src="product-search.js'));
+  const html=fs.readFileSync(file,'utf8'),start=html.indexOf('        function filterProductsGlobal('),end=html.indexOf('        // Lắng nghe',start),source=html.slice(start,end);assert(source.includes('filterModule.filterProducts(products'));assert(html.includes('catalogScope:getCatalogRequestScope()'));assert(html.includes('src="product-search.js'));assert(html.includes('src="catalog-filters.js'));
   let rows;const element=()=>({value:'',classList:{add(){},remove(){}}});
   const registry=require('./nationwide-config'),hanoi=registry.resolveProvince('Hà Nội');
-  const context={window:{OCOPProductSearch:{search},OCOPProvinceRegistry:registry},products:PRODUCTS,document:{getElementById:()=>element()},productSearchTimer:null,clearTimeout(){},selectedProvince:{id:hanoi.provinceId,name:hanoi.province.canonicalName},productBelongsToProvince:(product,province)=>registry.productBelongsToProvince(product,province),normalizeProvinceName:value=>value.toLowerCase(),currentCategory:'gift',currentMacroRegion:null,currentShopeeStarFilter:'all',currentSortMode:'default',renderProducts:value=>{rows=value;},updateProvinceSelectionStatus(){}};
+  const context={window:{OCOPProductSearch:{search},OCOPCatalogFilters:require('./catalog-filters'),OCOPProvinceRegistry:registry},products:PRODUCTS,document:{getElementById:()=>element()},productSearchTimer:null,clearTimeout(){},selectedProvince:{id:hanoi.provinceId,name:hanoi.province.canonicalName},currentCategory:'gift',currentMacroRegion:null,currentRegionId:null,currentShopeeStarFilter:'all',currentSortMode:'default',currentLanguage:'vi',renderProducts:value=>{rows=value;},updateProvinceSelectionStatus(){},productMatchesMacroRegion:()=>false};
   context.getProvinceRegistry=()=>context.window.OCOPProvinceRegistry;
   vm.runInNewContext(source,context);context.filterProductsGlobal('trà Hà Giang');assert.equal(rows.length,0);
   context.selectedProvince=null;context.currentMacroRegion='nam';context.window.OCOPProvinceRegistry=null;context.filterProductsGlobal('');assert.equal(rows.length,0);

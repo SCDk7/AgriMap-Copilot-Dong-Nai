@@ -2,17 +2,31 @@
  'use strict';
  const shopping=typeof module==='object'&&module.exports?require('./ai-shopping'):root.AIShopping;
  const normalize=value=>shopping.normalize(String(value||'')).replace(/[^a-z0-9]+/g,' ').trim().replace(/\s+/g,' ');
+ const provinceRegistry=()=>typeof module==='object'&&module.exports?require('./nationwide-config'):root.OCOPProvinceRegistry;
+ function removeResolvedProvinceAliases(text){
+  const registry=provinceRegistry(),mentions=registry?.findProvinceMentions(text);
+  if(mentions?.status!=='MATCHED')return text;
+  const aliases=[...new Set(mentions.provinces.flatMap(province=>[province.canonicalName,...province.aliases]).map(normalize).filter(Boolean))]
+   .sort((a,b)=>b.length-a.length);
+  for(const alias of aliases){
+   const escaped=alias.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+   text=text.replace(new RegExp('(^|\\s)'+escaped+'(?=\\s|$)','g'),'$1 ');
+  }
+  return text.replace(/\s+/g,' ').trim();
+ }
  const cache=new WeakMap();
  function record(product){
-  const signature=[product.name,product.nameEn,product.region,product.productCode].join('|');
+  const producer=[product.producer,product.producerName,product.manufacturer,product.cooperative].filter(value=>typeof value==='string').join(' ');
+  const signature=[product.name,product.nameEn,product.region,product.productCode,producer].join('|');
   const old=cache.get(product);if(old?.signature===signature)return old;
-  const name=normalize(product.name),nameEn=normalize(product.nameEn),code=normalize(product.productCode),region=normalize(product.region);
-  const row={signature,name,nameEn,code,words:new Set((name+' '+nameEn+' '+code).split(' '))};cache.set(product,row);return row;
+  const name=normalize(product.name),nameEn=normalize(product.nameEn),code=normalize(product.productCode),region=normalize(product.region),producerName=normalize(producer);
+  const row={signature,name,nameEn,code,region,producer:producerName,words:new Set((name+' '+nameEn+' '+code+' '+producerName).split(' '))};cache.set(product,row);return row;
  }
  function search(products,query){
   if(!String(query||'').trim())return products.slice();
   const intent=shopping.analyze(query,products);
   let text=shopping.normalize(String(query).replace(/(^|\s)(ở|tại)(?=\s|$)/giu,' '));
+  text=removeResolvedProvinceAliases(text);
   text=text.replace(/\b(?:tim kiem|toi muon|toi can|cho toi|giup toi|san pham|dac san|vui long|thanh pho)\b/g,' ');
   if(intent.maxPrice!=null||intent.minPrice!=null){
    const money='\\d+(?:[.,]\\d+)*\\s*(?:trieu|nghin|ngan|vnd|dong|k|tr|d)?';
