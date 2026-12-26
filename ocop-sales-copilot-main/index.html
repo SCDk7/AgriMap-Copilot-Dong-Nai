@@ -100,7 +100,7 @@
 <script src="chat-fallback.js?v=6aad4bf8f781"></script>
 <script src="client-image-match.js?v=cd2ffc124245"></script>
  <script src="chat-language.js?v=6239eb709716"></script>
- <link rel="stylesheet" href="assets/tailwind.css?v=effc6df34e66">
+ <link rel="stylesheet" href="assets/tailwind.css?v=0566208811d9">
  <!-- Font Awesome Icons & Google Fonts -->
  <link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css?v=1edb1725a9ea">
     <link rel="stylesheet" href="assets/vendor/fonts/jakarta.css?v=f30aeb7c7980">
@@ -108,7 +108,7 @@
  <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css?v=337bfca5cabd">
  <!-- Project Stylesheets -->
  <link rel="stylesheet" href="style.css?v=8cd32c4bbc32">
-    <link rel="stylesheet" href="skytech-complete.css?v=e00e0e33cb16">
+    <link rel="stylesheet" href="skytech-complete.css?v=f10fdfd30b9b">
  <!-- <link rel="stylesheet" href="styledangcap.css"> -->
  <!-- <link rel="stylesheet" href="SuaLoiKoClick.css"> -->
     <style id="marketplace-compat-rules">
@@ -266,11 +266,11 @@
   <span id="i18n-top-strategic"></span><span id="i18n-top-intro"></span><span id="i18n-top-centers"></span><span id="i18n-top-specs"></span>
  </div>
 
- <!-- 1. HEADER GỌN, HIỆN ĐẠI -->
+ <!-- 1. HEADER & UNIFIED NAVIGATION -->
  <header id="storefront-main-header" class="storefront-header sticky top-0 z-40 w-full">
   <div class="ocop-header-inner">
    <a href="#" class="ocop-brand-link" aria-label="OCOP Sales - Trang chủ">
-    <img class="ocop-brand-mark" src="assets/ocop-logo.svg" width="38" height="38" alt="OCOP" decoding="async">
+    <img class="ocop-brand-mark" src="assets/ocop-logo.svg" width="36" height="36" alt="OCOP" decoding="async">
     <span class="ocop-brand-text">
      <span class="ocop-brand-title">OCOP SALES</span>
      <span class="ocop-brand-subtitle" id="i18n-brand-sub">Đặc sản OCOP Việt Nam</span>
@@ -278,25 +278,51 @@
    </a>
 
    <nav class="ocop-nav-links header-primary-nav" aria-label="Điều hướng chính">
-    <a href="#categories-showcase" onclick="event.preventDefault(); document.getElementById('categories-showcase')?.scrollIntoView({behavior:'smooth'});" class="ocop-nav-link">
-     <i class="fa-solid fa-layer-group text-xs" aria-hidden="true"></i>
-     <span id="nav-link-categories">Danh mục</span>
+    <a href="#" data-nav-key="home" class="ocop-nav-link is-active" aria-current="page">
+     <i class="fa-solid fa-house" aria-hidden="true"></i>
+     <span id="nav-link-home">Trang chủ</span>
     </a>
-    <button type="button" onclick="scrollToProducts()" class="ocop-nav-link">
-     <i class="fa-solid fa-compass text-xs" aria-hidden="true"></i>
-     <span id="header-nav-products-label">Khám phá</span>
+    <button type="button" data-nav-key="products" onclick="scrollToProducts(); window.setActiveNavItem?.('products');" class="ocop-nav-link">
+     <i class="fa-solid fa-basket-shopping" aria-hidden="true"></i>
+     <span id="header-nav-products-label">Sản phẩm</span>
     </button>
-    <button type="button" onclick="scrollToExploreMap()" class="ocop-nav-link">
-     <i class="fa-solid fa-map-location-dot text-xs" aria-hidden="true"></i>
-     <span id="header-nav-stores-label">Bản đồ</span>
+    <button type="button" data-nav-key="map" onclick="scrollToExploreMap(); window.setActiveNavItem?.('map');" class="ocop-nav-link">
+     <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i>
+     <span id="header-nav-stores-label">Bản đồ OCOP</span>
     </button>
-    <a href="#about-ocop-section" onclick="event.preventDefault(); document.getElementById('about-ocop-section')?.scrollIntoView({behavior:'smooth'});" class="ocop-nav-link">
-     <i class="fa-solid fa-leaf text-xs" aria-hidden="true"></i>
+    <button type="button" data-nav-key="stores" onclick="openAllStoresModal(); window.setActiveNavItem?.('stores');" class="ocop-nav-link">
+     <i class="fa-solid fa-store" aria-hidden="true"></i>
+     <span id="nav-link-directory">Điểm bán</span>
+    </button>
+    <a href="about/" class="ocop-nav-link">
+     <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
      <span id="nav-link-about">Giới thiệu</span>
     </a>
+    <div class="ocop-nav-dropdown">
+     <button type="button" id="nav-support-btn" class="ocop-nav-link" aria-haspopup="true" aria-expanded="false" aria-controls="nav-support-menu">
+      <i class="fa-solid fa-headset" aria-hidden="true"></i>
+      <span id="nav-link-support">Hỗ trợ</span>
+      <i class="fa-solid fa-chevron-down text-[10px]" aria-hidden="true"></i>
+     </button>
+     <div id="nav-support-menu" class="ocop-nav-dropdown-menu hidden" role="menu" hidden>
+      <a href="contact/" role="menuitem" class="ocop-nav-dropdown-item">
+       <i class="fa-solid fa-headset" aria-hidden="true"></i>
+       <span id="nav-link-contact">Liên hệ hỗ trợ</span>
+      </a>
+      <a href="privacy/" role="menuitem" class="ocop-nav-dropdown-item">
+       <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+       <span id="nav-link-privacy">Chính sách bảo mật</span>
+      </a>
+     </div>
+    </div>
    </nav>
 
    <div class="header-right-actions">
+    <button type="button" id="header-ai-toggle" onclick="toggleAIChat(true)" class="header-ai-button" aria-label="Tư vấn AI" title="Tư vấn sản phẩm &amp; quà tặng">
+     <i class="fa-solid fa-comments" aria-hidden="true"></i>
+     <span id="header-ai-label" class="header-ai-label">Tư vấn AI</span>
+    </button>
+
     <button type="button" id="header-cart-toggle" onclick="toggleCart(true)" class="header-cart-button" aria-label="Mở giỏ hàng">
      <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
      <span id="header-cart-label">Giỏ hàng</span>
@@ -304,10 +330,10 @@
     </button>
 
     <div class="lang-dropdown-container" id="header-lang-dropdown-container">
-     <button type="button" id="header-lang-dropdown-btn" onclick="toggleLanguageDropdown(event, 'header-lang-dropdown-menu')" class="lang-dropdown-btn" aria-haspopup="true" aria-expanded="false" title="Chọn ngôn ngữ / Select Language">
-      <i class="fa-solid fa-globe text-xs"></i>
+     <button type="button" id="header-lang-dropdown-btn" onclick="toggleLanguageDropdown(event, 'header-lang-dropdown-menu')" class="lang-dropdown-btn" aria-haspopup="true" aria-expanded="false" aria-label="Chọn ngôn ngữ" title="Chọn ngôn ngữ / Select Language">
+      <i class="fa-solid fa-globe text-xs" aria-hidden="true"></i>
       <span class="current-lang-code">VI</span>
-      <i class="fa-solid fa-chevron-down text-[9px]"></i>
+      <i class="fa-solid fa-chevron-down text-[9px]" aria-hidden="true"></i>
      </button>
      <div id="header-lang-dropdown-menu" class="lang-dropdown-menu hidden" role="menu">
       <button type="button" onclick="changeLanguage('vi')" class="lang-dropdown-item active" data-lang="vi" role="menuitem"><span class="item-code">VI</span><span class="item-label">Tiếng Việt</span></button>
@@ -318,13 +344,13 @@
      </div>
     </div>
 
-    <button type="button" id="btn-customer-account" onclick="openCustomerAuthModal()" title="Tài khoản khách hàng">
-     <i class="fa-solid fa-user"></i>
-     <span id="customer-account-btn-text">👤 Đăng Nhập</span>
+    <button type="button" id="btn-customer-account" onclick="openCustomerAuthModal()" aria-label="Tài khoản khách hàng" title="Tài khoản khách hàng">
+     <i class="fa-solid fa-user" aria-hidden="true"></i>
+     <span id="customer-account-btn-text">Đăng nhập</span>
     </button>
 
-    <button type="button" id="mobile-menu-toggle-btn" onclick="toggleMobileNavDrawer()" class="ocop-mobile-menu-btn" aria-label="Mở menu điều hướng" aria-expanded="false" aria-controls="ocop-mobile-nav-drawer">
-     <i class="fa-solid fa-bars"></i>
+    <button type="button" id="mobile-menu-toggle-btn" class="ocop-mobile-menu-btn" aria-label="Mở menu điều hướng" aria-expanded="false" aria-controls="mobile-storefront-nav">
+     <i class="fa-solid fa-bars" aria-hidden="true"></i>
     </button>
 
     <!-- Hidden compatibility markers -->
@@ -340,16 +366,48 @@
     <button type="button" id="mobile-cro-admin-btn" onclick="if(typeof promptAdminPinModal === 'function') promptAdminPinModal();" style="display: none !important;" aria-hidden="true"><span>Quản trị</span></button>
    </div>
   </div>
-
-  <!-- Mobile Drawer Navigation -->
-  <div id="ocop-mobile-nav-drawer" class="ocop-mobile-nav-drawer" hidden>
-   <a href="#categories-showcase" onclick="event.preventDefault(); toggleMobileNavDrawer(false); document.getElementById('categories-showcase')?.scrollIntoView({behavior:'smooth'});" class="ocop-nav-link"><i class="fa-solid fa-layer-group"></i><span>Danh mục sản phẩm</span></a>
-   <button type="button" onclick="toggleMobileNavDrawer(false); scrollToProducts();" class="ocop-nav-link text-left"><i class="fa-solid fa-compass"></i><span>Khám phá đặc sản</span></button>
-   <button type="button" onclick="toggleMobileNavDrawer(false); scrollToExploreMap();" class="ocop-nav-link text-left"><i class="fa-solid fa-map-location-dot"></i><span>Bản đồ 63 tỉnh/thành</span></button>
-   <button type="button" onclick="toggleMobileNavDrawer(false); openAllStoresModal();" class="ocop-nav-link text-left"><i class="fa-solid fa-store"></i><span>Danh bạ điểm bán</span></button>
-   <a href="#about-ocop-section" onclick="event.preventDefault(); toggleMobileNavDrawer(false); document.getElementById('about-ocop-section')?.scrollIntoView({behavior:'smooth'});" class="ocop-nav-link"><i class="fa-solid fa-leaf"></i><span>Giới thiệu OCOP Sales</span></a>
-  </div>
  </header>
+
+ <!-- Single Unified Mobile Navigation Drawer (#mobile-storefront-nav) -->
+ <div id="mobile-nav-backdrop" class="ocop-mobile-nav-backdrop" hidden></div>
+ <nav id="mobile-storefront-nav" aria-label="Điều hướng cửa hàng" hidden>
+  <div class="ocop-mobile-drawer-head">
+   <span class="font-extrabold text-sm text-emerald-950 flex items-center gap-2">
+    <img class="ocop-brand-mark" src="assets/ocop-logo.svg" width="28" height="28" alt="" aria-hidden="true">
+    <span>OCOP SALES</span>
+   </span>
+   <button type="button" id="mobile-menu-close-btn" class="ocop-mobile-drawer-close" aria-label="Đóng menu">
+    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+   </button>
+  </div>
+  <a href="#" data-nav-key="home" onclick="event.preventDefault(); window.scrollTo({top:0,behavior:'smooth'}); window.setActiveNavItem?.('home');" class="ocop-nav-link is-active">
+   <i class="fa-solid fa-house" aria-hidden="true"></i><span>Trang chủ</span>
+  </a>
+  <button type="button" data-nav-key="products" onclick="scrollToProducts(); window.setActiveNavItem?.('products');" class="ocop-nav-link">
+   <i class="fa-solid fa-basket-shopping" aria-hidden="true"></i><span>Sản phẩm</span>
+  </button>
+  <button type="button" data-nav-key="map" onclick="scrollToExploreMap(); window.setActiveNavItem?.('map');" class="ocop-nav-link">
+   <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i><span>Bản đồ OCOP</span>
+  </button>
+  <button type="button" data-nav-key="stores" onclick="openAllStoresModal(); window.setActiveNavItem?.('stores');" class="ocop-nav-link">
+   <i class="fa-solid fa-store" aria-hidden="true"></i><span>Điểm bán</span>
+  </button>
+  <a href="about/" class="ocop-nav-link">
+   <i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Giới thiệu</span>
+  </a>
+  <div class="ocop-mobile-drawer-divider"></div>
+  <span class="ocop-mobile-drawer-sublabel">Hỗ trợ</span>
+  <a href="contact/" class="ocop-nav-link">
+   <i class="fa-solid fa-headset" aria-hidden="true"></i><span>Liên hệ hỗ trợ</span>
+  </a>
+  <a href="privacy/" class="ocop-nav-link">
+   <i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>Chính sách bảo mật</span>
+  </a>
+  <div class="ocop-mobile-drawer-divider"></div>
+  <button type="button" onclick="toggleAIChat(true)" class="ocop-btn-primary w-full text-xs">
+   <i class="fa-solid fa-comments" aria-hidden="true"></i><span>Tư vấn AI</span>
+  </button>
+ </nav>
 
  <main class="ocop-main-shell">
   <!-- 2. HERO BANNER + THANH TÌM KIẾM NỔI BẬT -->
@@ -380,18 +438,18 @@
        <i class="fa-solid fa-xmark"></i>
       </button>
       <button type="submit" class="ocop-search-submit-btn">
-       <i class="fa-solid fa-search text-xs" aria-hidden="true"></i>
+       <i class="fa-solid fa-magnifying-glass text-xs" aria-hidden="true"></i>
        <span id="hero-search-submit-label">Tìm kiếm</span>
       </button>
      </form>
 
      <div class="ocop-hero-quick-tags">
-      <span class="text-xs font-bold text-stone-500" id="hero-quick-tags-label">Phổ biến:</span>
-      <button type="button" onclick="quickFilterSearch('Chè Shan tuyết'); scrollToProducts();" class="ocop-quick-tag-btn">🍵 Chè Shan tuyết</button>
-      <button type="button" onclick="quickFilterSearch('Hạt điều'); scrollToProducts();" class="ocop-quick-tag-btn">🌰 Hạt điều</button>
-      <button type="button" onclick="quickFilterSearch('Cà phê'); scrollToProducts();" class="ocop-quick-tag-btn">☕ Cà phê</button>
-      <button type="button" onclick="quickFilterSearch('Mật ong'); scrollToProducts();" class="ocop-quick-tag-btn">🍯 Mật ong</button>
-      <button type="button" onclick="onProvinceFilterChange('Đồng Nai'); scrollToProducts();" class="ocop-quick-tag-btn">🍊 Đồng Nai</button>
+      <span class="text-xs font-bold text-stone-500" id="hero-quick-tags-label">Gợi ý tìm kiếm:</span>
+      <button type="button" onclick="quickFilterSearch('Chè Shan tuyết'); scrollToProducts();" class="ocop-quick-tag-btn"><i class="fa-solid fa-mug-hot text-xs mr-1" aria-hidden="true"></i>Chè Shan tuyết</button>
+      <button type="button" onclick="quickFilterSearch('Hạt điều'); scrollToProducts();" class="ocop-quick-tag-btn"><i class="fa-solid fa-wheat-awn text-xs mr-1" aria-hidden="true"></i>Hạt điều</button>
+      <button type="button" onclick="quickFilterSearch('Cà phê'); scrollToProducts();" class="ocop-quick-tag-btn"><i class="fa-solid fa-mug-hot text-xs mr-1" aria-hidden="true"></i>Cà phê</button>
+      <button type="button" onclick="quickFilterSearch('Mật ong'); scrollToProducts();" class="ocop-quick-tag-btn"><i class="fa-solid fa-leaf text-xs mr-1" aria-hidden="true"></i>Mật ong</button>
+      <button type="button" onclick="onProvinceFilterChange('Đồng Nai'); scrollToProducts();" class="ocop-quick-tag-btn"><i class="fa-solid fa-map-location-dot text-xs mr-1" aria-hidden="true"></i>Đồng Nai</button>
      </div>
 
      <div class="ocop-hero-ctas">
@@ -477,48 +535,61 @@
    </div>
    <div class="ocop-category-grid" id="visual-category-cards">
     <button type="button" data-cat-card="all" onclick="setCategoryFilter('all', this); scrollToProducts();" class="ocop-category-card is-active">
-     <span class="ocop-cat-icon"><i class="fa-solid fa-border-all" aria-hidden="true"></i></span>
+     <span class="ocop-cat-icon"><i class="fa-solid fa-wheat-awn" aria-hidden="true"></i></span>
      <div>
-      <div class="ocop-cat-name">Tất cả đặc sản</div>
-      <div class="ocop-cat-count" data-cat-card-count="all">252 sản phẩm</div>
+      <div class="ocop-cat-name">Tất cả nông sản</div>
+      <div class="ocop-cat-count" data-cat-card-count="all">--</div>
      </div>
     </button>
     <button type="button" data-cat-card="tea" onclick="setCategoryFilter('tea', this); scrollToProducts();" class="ocop-category-card">
      <span class="ocop-cat-icon"><i class="fa-solid fa-mug-hot" aria-hidden="true"></i></span>
      <div>
-      <div class="ocop-cat-name">Thảo Dược &amp; Trà</div>
-      <div class="ocop-cat-count" data-cat-card-count="tea">52 sản phẩm</div>
+      <div class="ocop-cat-name">Trà &amp; Thảo Dược</div>
+      <div class="ocop-cat-count" data-cat-card-count="tea">--</div>
      </div>
     </button>
     <button type="button" data-cat-card="food" onclick="setCategoryFilter('food', this); scrollToProducts();" class="ocop-category-card">
      <span class="ocop-cat-icon"><i class="fa-solid fa-bowl-rice" aria-hidden="true"></i></span>
      <div>
-      <div class="ocop-cat-name">Nông Sản Chế Biến</div>
-      <div class="ocop-cat-count" data-cat-card-count="food">82 sản phẩm</div>
+      <div class="ocop-cat-name">Thực Phẩm Chế Biến</div>
+      <div class="ocop-cat-count" data-cat-card-count="food">--</div>
      </div>
     </button>
     <button type="button" data-cat-card="snack" onclick="setCategoryFilter('snack', this); scrollToProducts();" class="ocop-category-card">
-     <span class="ocop-cat-icon"><i class="fa-solid fa-cookie-bite" aria-hidden="true"></i></span>
+     <span class="ocop-cat-icon"><i class="fa-solid fa-leaf" aria-hidden="true"></i></span>
      <div>
-      <div class="ocop-cat-name">Đặc Sản Bản Địa</div>
-      <div class="ocop-cat-count" data-cat-card-count="snack">55 sản phẩm</div>
+      <div class="ocop-cat-name">Đặc Sản Vùng Miền</div>
+      <div class="ocop-cat-count" data-cat-card-count="snack">--</div>
      </div>
     </button>
     <button type="button" data-cat-card="spice" onclick="setCategoryFilter('spice', this); scrollToProducts();" class="ocop-category-card">
-     <span class="ocop-cat-icon"><i class="fa-solid fa-mortar-pestle" aria-hidden="true"></i></span>
+     <span class="ocop-cat-icon"><i class="fa-solid fa-wheat-awn" aria-hidden="true"></i></span>
      <div>
       <div class="ocop-cat-name">Gia Vị Thổ Nhưỡng</div>
-      <div class="ocop-cat-count" data-cat-card-count="spice">43 sản phẩm</div>
+      <div class="ocop-cat-count" data-cat-card-count="spice">--</div>
      </div>
     </button>
     <button type="button" data-cat-card="gift" onclick="setCategoryFilter('gift', this); scrollToProducts();" class="ocop-category-card">
      <span class="ocop-cat-icon"><i class="fa-solid fa-gift" aria-hidden="true"></i></span>
      <div>
       <div class="ocop-cat-name">Quà Tặng Di Sản</div>
-      <div class="ocop-cat-count" data-cat-card-count="gift">20 sản phẩm</div>
+      <div class="ocop-cat-count" data-cat-card-count="gift">--</div>
      </div>
     </button>
    </div>
+  </section>
+
+  <!-- 4. KHU VỰC SẢN PHẨM OCOP NỔI BẬT DẠNG LƯỚI -->
+  <section id="featured-ocop-section" class="ocop-section-container">
+   <div class="ocop-section-header">
+    <div>
+     <span class="ocop-eyebrow"><i class="fa-solid fa-star text-amber-600" aria-hidden="true"></i> <span id="featured-eyebrow">Tuyển chọn 5 Sao</span></span>
+     <h2 class="ocop-section-title" id="featured-title">Sản phẩm OCOP nổi bật toàn quốc</h2>
+     <p class="ocop-section-subtitle" id="featured-subtitle">Đại diện từ nhiều vùng miền trên cả nước — đặt mua nhanh hoặc xem thông tin chi tiết.</p>
+    </div>
+    <button type="button" onclick="setShopeeStarFilter(5); scrollToProducts();" class="ocop-btn-secondary text-xs py-2 px-3.5">Xem tất cả sản phẩm 5★ →</button>
+   </div>
+   <div id="featured-ocop-grid" class="ocop-featured-grid"></div>
   </section>
 
   <!-- Danh sách & bộ lọc sản phẩm -->
@@ -647,8 +718,8 @@
        <div class="grid grid-cols-2 gap-1.5 text-[11px] font-bold">
         <button type="button" onclick="applyQuickPriceRange('', '200000')" class="px-2 py-1.5 rounded-lg bg-white border border-stone-300 text-stone-800 hover:border-emerald-800 cursor-pointer">Dưới 200k</button>
         <button type="button" onclick="applyQuickPriceRange('200000', '500000')" class="px-2 py-1.5 rounded-lg bg-white border border-stone-300 text-stone-800 hover:border-emerald-800 cursor-pointer">200k – 500k</button>
-        <button type="button" onclick="triggerAIComboPrompt('gợi ý combo quà tặng 500k')" class="px-2 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 hover:bg-emerald-100 cursor-pointer">🎁 Combo 500k</button>
-        <button type="button" onclick="triggerAIComboPrompt('gợi ý combo quà tặng 1 triệu')" class="px-2 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 hover:bg-amber-100 cursor-pointer">🎁 Combo 1 Tr</button>
+        <button type="button" onclick="triggerAIComboPrompt('gợi ý combo quà tặng 500k')" class="px-2 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 hover:bg-emerald-100 cursor-pointer"><i class="fa-solid fa-gift mr-1" aria-hidden="true"></i>Combo 500k</button>
+        <button type="button" onclick="triggerAIComboPrompt('gợi ý combo quà tặng 1 triệu')" class="px-2 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 hover:bg-amber-100 cursor-pointer"><i class="fa-solid fa-gift mr-1" aria-hidden="true"></i>Combo 1 Tr</button>
        </div>
        <button type="button" onclick="toggleAIChat(true)" class="ocop-btn-primary w-full text-xs py-2">
         <i class="fa-solid fa-headset"></i>
@@ -784,19 +855,6 @@
    </div>
   </section>
 
-  <!-- 4. KHU VỰC SẢN PHẨM OCOP NỔI BẬT DẠNG LƯỚI -->
-  <section id="featured-ocop-section" class="ocop-section-container">
-   <div class="ocop-section-header">
-    <div>
-     <span class="ocop-eyebrow"><i class="fa-solid fa-star text-amber-600" aria-hidden="true"></i> <span id="featured-eyebrow">Tuyển chọn 5 Sao</span></span>
-     <h2 class="ocop-section-title" id="featured-title">Sản phẩm OCOP nổi bật toàn quốc</h2>
-     <p class="ocop-section-subtitle" id="featured-subtitle">Đại diện từ nhiều vùng miền trên cả nước — đặt mua nhanh hoặc xem thông tin chi tiết.</p>
-    </div>
-    <button type="button" onclick="setShopeeStarFilter(5); scrollToProducts();" class="ocop-btn-secondary text-xs py-2 px-3.5">Xem tất cả sản phẩm 5★ →</button>
-   </div>
-   <div id="featured-ocop-grid" class="ocop-featured-grid"></div>
-  </section>
-
   <!-- 5. KHÁM PHÁ THEO TỈNH/THÀNH VÀ BẢN ĐỒ (CHUYỂN ĐỔI BẢN ĐỒ <-> DANH SÁCH, MẶC ĐỊNH TOÀN QUỐC) -->
   <section id="explore-province-section" class="ocop-section-container">
    <div class="ocop-explore-shell">
@@ -911,77 +969,55 @@
    </div>
   </section>
 
-  <!-- 6. CỬA HÀNG & NHÀ CUNG CẤP -->
+  <!-- 6. ĐIỂM BÁN THEO DỮ LIỆU THỰC TẾ -->
   <section id="stores-showcase-section" class="ocop-section-container">
    <div class="ocop-stores-banner">
     <div class="space-y-3">
-     <span class="ocop-eyebrow"><i class="fa-solid fa-store" aria-hidden="true"></i> <span>Hệ thống cửa hàng &amp; HTX</span></span>
-     <h2 class="ocop-section-title">Điểm bán OCOP đã xác minh trên toàn quốc</h2>
+     <span class="ocop-eyebrow"><i class="fa-solid fa-store" aria-hidden="true"></i> <span>Điểm bán &amp; Danh bạ nội bộ</span></span>
+     <h2 class="ocop-section-title">Tra cứu điểm bán theo dữ liệu thực tế</h2>
      <p class="text-sm text-stone-600 m-0 leading-relaxed max-w-2xl">
-      Mỗi điểm bán hiển thị trong danh bạ đều được đối chiếu theo hồ sơ nội bộ gồm địa chỉ, giờ mở cửa và thông tin liên hệ rõ ràng. Bạn có thể mở danh bạ đầy đủ hoặc chọn tỉnh trực tiếp trên bản đồ.
+      Hệ thống phân biệt rõ danh mục sản phẩm toàn quốc và danh bạ điểm bán đã được đối chiếu nội bộ. Chỉ những điểm bán có hồ sơ xác minh mới được hiển thị địa chỉ và liên hệ.
      </p>
      <div class="flex flex-wrap gap-3 pt-1">
       <button type="button" onclick="openAllStoresModal()" class="ocop-btn-primary text-xs">
-       <i class="fa-solid fa-book-open" aria-hidden="true"></i><span>Mở danh bạ điểm bán</span>
+       <i class="fa-solid fa-store" aria-hidden="true"></i><span>Mở danh bạ điểm bán</span>
       </button>
       <button type="button" onclick="scrollToExploreMap()" class="ocop-btn-secondary text-xs">
-       <i class="fa-solid fa-map-pin" aria-hidden="true"></i><span>Tra cứu trên bản đồ 63 tỉnh</span>
+       <i class="fa-solid fa-map-location-dot" aria-hidden="true"></i><span>Xem trên bản đồ OCOP</span>
+      </button>
+      <button type="button" onclick="showCertifiedOcopRegistry()" class="ocop-btn-gold text-xs">
+       <i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>Hồ sơ 3 sao Đồng Nai</span>
       </button>
      </div>
     </div>
     <div class="grid grid-cols-2 gap-3">
      <div class="p-4 rounded-2xl bg-white border border-stone-200 shadow-xs">
-      <div class="text-2xl font-extrabold text-emerald-950">63</div>
-      <div class="text-xs font-bold text-stone-600 mt-1">Tỉnh/thành phố trong danh mục</div>
+      <div id="stat-provinces-count" class="text-2xl font-extrabold text-emerald-950">--</div>
+      <div class="text-xs font-bold text-stone-600 mt-1">Tỉnh/thành trong danh mục toàn quốc</div>
      </div>
      <div class="p-4 rounded-2xl bg-white border border-stone-200 shadow-xs">
-      <div class="text-2xl font-extrabold text-emerald-950">252+</div>
-      <div class="text-xs font-bold text-stone-600 mt-1">Đặc sản vùng miền OCOP</div>
+      <div id="stat-products-count" class="text-2xl font-extrabold text-emerald-950">--</div>
+      <div class="text-xs font-bold text-stone-600 mt-1">Mục sản phẩm đang tải</div>
      </div>
      <div class="p-4 rounded-2xl bg-white border border-stone-200 shadow-xs">
-      <div class="text-2xl font-extrabold text-amber-700">4★ – 5★</div>
-      <div class="text-xs font-bold text-stone-600 mt-1">Phân hạng rõ ràng theo danh mục</div>
+      <div id="stat-approved-stores-count" class="text-2xl font-extrabold text-amber-700">--</div>
+      <div class="text-xs font-bold text-stone-600 mt-1">Điểm bán đã duyệt trong danh bạ</div>
      </div>
      <div class="p-4 rounded-2xl bg-white border border-stone-200 shadow-xs">
-      <div class="text-2xl font-extrabold text-emerald-950">100%</div>
-      <div class="text-xs font-bold text-stone-600 mt-1">Điểm bán chỉ hiển thị khi đã duyệt</div>
+      <div id="stat-dongnai-cert-count" class="text-2xl font-extrabold text-emerald-950">--</div>
+      <div class="text-xs font-bold text-stone-600 mt-1">Hồ sơ 3 sao Đồng Nai (QĐ 125)</div>
      </div>
     </div>
    </div>
   </section>
 
-  <!-- 7. KHUYẾN MÃI VÀ THÔNG TIN BỔ TRỢ -->
-  <section id="promo-support-section" class="ocop-section-container">
-   <div class="ocop-section-header">
-    <div>
-     <span class="ocop-eyebrow"><i class="fa-solid fa-tags text-amber-600" aria-hidden="true"></i> <span>Ưu đãi &amp; Chính sách</span></span>
-     <h2 class="ocop-section-title">Khuyến mãi OCOP hôm nay</h2>
-    </div>
-   </div>
-     <div class="ocop-promo-card">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-       <div class="flex items-center gap-2">
-        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-amber-100 text-amber-900 border border-amber-300">Ưu đãi OCOP</span>
-        <span class="text-xs font-extrabold text-emerald-950">SIÊU KHUYẾN MÃI OCOP</span>
-       </div>
-       <div class="flex items-center gap-1 text-[11px] font-extrabold text-amber-900 bg-white border border-stone-200 px-2.5 py-1 rounded-full">
-        <i class="fa-regular fa-clock text-amber-700"></i>
-        <span>Còn:</span>
-        <span id="hero-countdown-h" class="font-mono font-black text-emerald-900">08</span>:
-        <span id="hero-countdown-m" class="font-mono font-black text-emerald-900">45</span>:
-        <span id="hero-countdown-s" class="font-mono font-black text-emerald-900">20</span>
-       </div>
-      </div>
-      <div id="hero-voucher-cards-container" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
-     </div>
-  </section>
   <!-- Thông tin bổ trợ & Cam kết chất lượng -->
   <section id="about-ocop-section" class="ocop-section-container">
    <div id="why-choose-us-section" class="py-2">
     <div class="ocop-section-header">
      <div>
       <span class="ocop-eyebrow"><i class="fa-solid fa-seedling" aria-hidden="true"></i> <span>Giới thiệu OCOP Sales</span></span>
-      <h2 class="ocop-section-title">Vì sao chọn đặc sản Việt trên OCOP Sales?</h2>
+      <h2 class="ocop-section-title">Khám phá câu chuyện vùng miền &amp; đặc sản Việt</h2>
       <p class="ocop-section-subtitle">Kết nối trực tiếp sản phẩm nông nghiệp địa phương, thông tin minh bạch và trải nghiệm mua sắm thuận tiện.</p>
      </div>
      <a href="about/" class="ocop-btn-secondary text-xs py-2 px-3.5">Tìm hiểu thêm về chúng tôi →</a>
@@ -1029,7 +1065,7 @@
    <div id="lofi-trust-policy-bar" class="mt-5 grid grid-cols-2 md:grid-cols-4 gap-3 p-4 rounded-2xl bg-white border border-stone-200 shadow-xs">
     <div class="flex items-center gap-3 p-2">
      <span class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-900 flex items-center justify-center text-base shrink-0 border border-emerald-200"><i class="fa-solid fa-award"></i></span>
-     <div><h4 class="text-xs sm:text-sm font-extrabold text-stone-900 m-0">Chuẩn OCOP</h4><p class="text-[11px] text-stone-500 m-0">Đạt 3–5 Sao theo danh mục</p></div>
+     <div><h4 class="text-xs sm:text-sm font-extrabold text-stone-900 m-0">Phân hạng rõ ràng</h4><p class="text-[11px] text-stone-500 m-0">Hiển thị mức sao theo dữ liệu danh mục</p></div>
     </div>
     <div class="flex items-center gap-3 p-2">
      <span class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-900 flex items-center justify-center text-base shrink-0 border border-emerald-200"><i class="fa-solid fa-truck-fast"></i></span>
@@ -1044,6 +1080,65 @@
      <div><h4 class="text-xs sm:text-sm font-extrabold text-stone-900 m-0">Hỗ Trợ Đổi Trả</h4><p class="text-[11px] text-stone-500 m-0">Xử lý nhanh nếu lỗi sản xuất</p></div>
     </div>
    </div>
+  </section>
+  <!-- 8. TRỢ LÝ AI TƯ VẤN SẢN PHẨM, NGÂN SÁCH & CHỌN QUÀ -->
+  <section id="ai-assistant-section" class="ocop-section-container">
+   <div class="ocop-ai-section-card">
+    <div class="space-y-3">
+     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-amber-300/20 text-amber-200 border border-amber-300/40">
+      <i class="fa-solid fa-comments" aria-hidden="true"></i><span>Trợ lý AI OCOP</span>
+     </span>
+     <h2 class="text-2xl sm:text-3xl font-extrabold text-white m-0 leading-tight">Tư vấn chọn đặc sản, ngân sách &amp; gói quà theo danh mục</h2>
+     <p class="text-sm text-emerald-100/90 m-0 leading-relaxed max-w-2xl">
+      Hỏi trực tiếp trợ lý để lọc nhanh sản phẩm theo tỉnh/thành, đề xuất giỏ quà phù hợp ngân sách hoặc kiểm tra thông tin sản phẩm từ dữ liệu danh mục hiện có.
+     </p>
+     <div class="pt-1">
+      <button type="button" onclick="toggleAIChat(true)" class="px-5 py-2.5 rounded-xl bg-amber-300 hover:bg-amber-400 text-stone-950 font-extrabold text-sm inline-flex items-center gap-2 cursor-pointer border-0">
+       <i class="fa-solid fa-comments" aria-hidden="true"></i><span>Mở trợ lý tư vấn AI</span>
+      </button>
+     </div>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+     <button type="button" onclick="triggerAIComboPrompt('gợi ý combo quà tặng 200k')" class="ocop-ai-preset-btn">
+      <i class="fa-solid fa-gift text-amber-300" aria-hidden="true"></i><span>Gợi ý quà 200.000 ₫</span>
+     </button>
+     <button type="button" onclick="triggerAIComboPrompt('gợi ý combo quà tặng 500k')" class="ocop-ai-preset-btn">
+      <i class="fa-solid fa-gift text-amber-300" aria-hidden="true"></i><span>Gợi ý quà 500.000 ₫</span>
+     </button>
+     <button type="button" onclick="triggerAIComboPrompt('gợi ý combo quà tặng 1 triệu')" class="ocop-ai-preset-btn">
+      <i class="fa-solid fa-gift text-amber-300" aria-hidden="true"></i><span>Gợi ý quà 1.000.000 ₫</span>
+     </button>
+     <button type="button" onclick="triggerAIComboPrompt('Tư vấn trà và đặc sản vùng miền nổi bật')" class="ocop-ai-preset-btn">
+      <i class="fa-solid fa-mug-hot text-amber-300" aria-hidden="true"></i><span>Tư vấn trà &amp; đặc sản</span>
+     </button>
+    </div>
+   </div>
+  </section>
+
+  <!-- 7. KHUYẾN MÃI VÀ THÔNG TIN BỔ TRỢ -->
+  <section id="promo-support-section" class="ocop-section-container">
+   <div class="ocop-section-header">
+    <div>
+     <span class="ocop-eyebrow"><i class="fa-solid fa-tags text-amber-600" aria-hidden="true"></i> <span>Ưu đãi &amp; Chính sách</span></span>
+     <h2 class="ocop-section-title">Khuyến mãi OCOP hôm nay</h2>
+    </div>
+   </div>
+     <div class="ocop-promo-card">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+       <div class="flex items-center gap-2">
+        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-amber-100 text-amber-900 border border-amber-300">Ưu đãi OCOP</span>
+        <span class="text-xs font-extrabold text-emerald-950">SIÊU KHUYẾN MÃI OCOP</span>
+       </div>
+       <div class="flex items-center gap-1 text-[11px] font-extrabold text-amber-900 bg-white border border-stone-200 px-2.5 py-1 rounded-full">
+        <i class="fa-regular fa-clock text-amber-700"></i>
+        <span>Còn:</span>
+        <span id="hero-countdown-h" class="font-mono font-black text-emerald-900">08</span>:
+        <span id="hero-countdown-m" class="font-mono font-black text-emerald-900">45</span>:
+        <span id="hero-countdown-s" class="font-mono font-black text-emerald-900">20</span>
+       </div>
+      </div>
+      <div id="hero-voucher-cards-container" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+     </div>
   </section>
 </main>
  <!-- 5. WIDGET CHATBOT AI ANTIGRAVITY (BÊN PHẢI, DƯỚI ADMIN) -->
@@ -12072,26 +12167,33 @@
                 ja: '© 2026 OCOP Sales Copilot. 無断転載を禁じます。'
             });
             // A. Header Navigation & Actions
-            safeSetText('#nav-link-categories', {
-                vi: 'Danh mục',
-                en: 'Categories',
-                zh: '分类',
-                ko: '카테고리',
-                ja: 'カテゴリ'
+            safeSetText('#nav-link-home', {
+                vi: 'Trang chủ',
+                en: 'Home',
+                zh: '首页',
+                ko: '홈',
+                ja: 'ホーム'
             });
             safeSetText('#header-nav-products-label', {
-                vi: 'Khám phá',
-                en: 'Explore',
-                zh: '探索',
-                ko: '둘러보기',
-                ja: '探す'
+                vi: 'Sản phẩm',
+                en: 'Products',
+                zh: '产品',
+                ko: '상품',
+                ja: '商品'
             });
             safeSetText('#header-nav-stores-label', {
-                vi: 'Bản đồ',
-                en: 'Map',
-                zh: '地图',
-                ko: '지도',
-                ja: 'マップ'
+                vi: 'Bản đồ OCOP',
+                en: 'OCOP Map',
+                zh: 'OCOP 地图',
+                ko: 'OCOP 지도',
+                ja: 'OCOPマップ'
+            });
+            safeSetText('#nav-link-directory', {
+                vi: 'Điểm bán',
+                en: 'Stores',
+                zh: '销售点',
+                ko: '판매처',
+                ja: '販売店'
             });
             safeSetText('#nav-link-about', {
                 vi: 'Giới thiệu',
@@ -12099,6 +12201,20 @@
                 zh: '关于我们',
                 ko: '소개',
                 ja: '概要'
+            });
+            safeSetText('#nav-link-support', {
+                vi: 'Hỗ trợ',
+                en: 'Support',
+                zh: '支持',
+                ko: '지원',
+                ja: 'サポート'
+            });
+            safeSetText('#header-ai-label', {
+                vi: 'Tư vấn AI',
+                en: 'AI Advisor',
+                zh: 'AI 咨询',
+                ko: 'AI 상담',
+                ja: 'AI相談'
             });
             safeSetText('#header-cart-toggle span:not(#header-cart-count)', {
                 vi: 'Giỏ hàng',
@@ -13777,11 +13893,11 @@ function updateCustomerHeaderUI() {
         if (!label) return;
         const lang = ['vi', 'en', 'zh', 'ko', 'ja'].includes(currentLanguage) ? currentLanguage : 'vi';
         const loginMap = {
-            vi: '👤 Đăng Nhập',
-            en: '👤 Sign In',
-            zh: '👤 登录',
-            ko: '👤 로그인',
-            ja: '👤 ログイン'
+            vi: 'Đăng nhập',
+            en: 'Sign in',
+            zh: '登录',
+            ko: '로그인',
+            ja: 'ログイン'
         };
         if (user && user.username) {
             if (user.role === 'admin' || user.isAdmin) {
@@ -14080,7 +14196,7 @@ function updateCustomerHeaderUI() {
 <script src="account-center.js?v=601212defc21"></script>
 <script src="storefront-ui.js?v=fca09665c46a"></script>
 <script src="ui-branding.js?v=b65638761573"></script>
-<script src="storefront-navigation.js?v=62b5953852f9"></script>
+<script src="storefront-navigation.js?v=a7711a2313a2"></script>
 <script src="storefront-router.js?v=a46822fd01df"></script>
 <script src="tourism-discovery.js?v=de53484a8b7f"></script>
 
@@ -14245,16 +14361,23 @@ function updateCustomerHeaderUI() {
     }
     window.toggleMobileFilters = toggleMobileFilters;
 
-    function toggleMobileNavDrawer(force) {
-        const drawer = document.getElementById('ocop-mobile-nav-drawer');
-        const btn = document.getElementById('mobile-menu-toggle-btn');
-        if (!drawer) return;
-        const shouldOpen = typeof force === 'boolean' ? force : drawer.hidden;
-        drawer.hidden = !shouldOpen;
-        drawer.classList.toggle('is-open', shouldOpen);
-        if (btn) btn.setAttribute('aria-expanded', String(shouldOpen));
+    function updateLiveMarketplaceStats() {
+        const catalogue = Array.isArray(window.PRODUCTS) ? window.PRODUCTS : [];
+        const registry = typeof getProvinceRegistry === 'function' ? getProvinceRegistry() : window.OCOPProvinceRegistry;
+        const provinceCount = registry?.provinces?.length || new Set(catalogue.map(p => p.region).filter(Boolean)).size;
+        const approvedStores = Object.values(window.OcopStores?.STORE_MAP || {}).filter(
+            s => s && (s.approved === true || s.approvalStatus === 'approved' || s.verificationStatus === 'approved')
+        ).length;
+        const dongNaiCertCount = window.OcopDongNaiCertified?.records?.length ?? 0;
+        const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = String(val); };
+        setVal('stat-provinces-count', provinceCount);
+        setVal('stat-products-count', catalogue.length);
+        setVal('stat-approved-stores-count', approvedStores);
+        setVal('stat-dongnai-cert-count', dongNaiCertCount);
     }
-    window.toggleMobileNavDrawer = toggleMobileNavDrawer;
+    window.updateLiveMarketplaceStats = updateLiveMarketplaceStats;
+    window.addEventListener('DOMContentLoaded', updateLiveMarketplaceStats);
+    window.addEventListener('ocop:province-registry-ready', updateLiveMarketplaceStats);
 
     window.addEventListener('ocop:province-selected', () => {
         if (typeof renderProvinceListView === 'function') renderProvinceListView();

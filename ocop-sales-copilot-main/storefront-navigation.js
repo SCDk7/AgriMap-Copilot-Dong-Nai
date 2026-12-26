@@ -1,54 +1,176 @@
-﻿(function(){
- const header=document.querySelector('body > .storefront-header');if(!header)return;
- const update=()=>document.documentElement.style.setProperty('--storefront-nav-height',Math.ceil(header.getBoundingClientRect().height)+'px');
- // Move the existing controls, preserving their handlers, cart badge and account state.
- const compact=window.matchMedia('(max-width: 767px)');
- const mobileNav=document.createElement('nav');
- mobileNav.id='mobile-storefront-nav';
- mobileNav.setAttribute('aria-label','Điều hướng cửa hàng');
- document.body.append(mobileNav);
- const controls=[
-  [document.getElementById('header-nav-products-label')?.closest('button'),'products','fa-store','header-nav-products-label'],
-  [document.getElementById('header-nav-stores-label')?.closest('button'),'stores','fa-map-location-dot','header-nav-stores-label'],
-  [document.getElementById('header-cart-toggle'),'cart','fa-cart-shopping'],
-  [document.getElementById('header-lang-dropdown-container'),'language','fa-globe'],
-  [document.getElementById('btn-customer-account'),'account','fa-user','customer-account-btn-text']
- ].filter(([node])=>node).map(([node,action,iconClass,label])=>{
-  const marker=document.createComment('navigation: '+action);
-  node.before(marker);
-  const button=node.matches('button')?node:node.querySelector('button');
-  button.dataset.mobileAction=action;
-  if(label)button.setAttribute('aria-labelledby',label);
-  if(action==='language')button.setAttribute('aria-label','Chọn ngôn ngữ / Select language');
-  const icon=document.createElement('i');
-  icon.className='fa-solid '+iconClass;
-  icon.dataset.mobileNavIcon='';
-  icon.setAttribute('aria-hidden','true');
-  button.prepend(icon);
-  return {node,marker};
- });
- const arrange=()=>{
-  window.closeAllLanguageDropdowns?.();
-  for(const {node,marker} of controls){
-   if(compact.matches)mobileNav.append(node);
-   else marker.parentNode.insertBefore(node,marker.nextSibling);
-  }
-  mobileNav.hidden=!compact.matches;
-  update();
- };
- if(compact.addEventListener)compact.addEventListener('change',arrange);
- else compact.addListener(arrange);
- arrange();
- if(typeof ResizeObserver==='function')new ResizeObserver(update).observe(header);
- window.addEventListener('resize',update,{passive:true});update();
- header.addEventListener('click',event=>{
-  const target=event.target.closest('button,a');if(!target)return;
-  if(target.closest('.lang-dropdown-container'))return;
-  const intro=document.getElementById('ocop-intro-overlay');
-  if(intro&&!intro.classList.contains('hidden')){
-   event.preventDefault();event.stopImmediatePropagation();
-   window.enterOcopMarket('all',()=>target.click());return;
-  }
-  if(target.matches('a[href="#"]')){event.preventDefault();window.scrollTo({top:0,behavior:'smooth'})}
- },true);
+(function () {
+    'use strict';
+    const header = document.querySelector('body > .storefront-header');
+    if (!header) return;
+
+    const updateNavHeight = () => {
+        document.documentElement.style.setProperty(
+            '--storefront-nav-height',
+            Math.ceil(header.getBoundingClientRect().height) + 'px'
+        );
+    };
+
+    const drawer = document.getElementById('mobile-storefront-nav');
+    const toggleBtn = document.getElementById('mobile-menu-toggle-btn');
+    const closeBtn = document.getElementById('mobile-menu-close-btn');
+    const backdrop = document.getElementById('mobile-nav-backdrop');
+    const supportBtn = document.getElementById('nav-support-btn');
+    const supportMenu = document.getElementById('nav-support-menu');
+
+    function setSupportOpen(open) {
+        if (!supportBtn || !supportMenu) return;
+        const shouldOpen = Boolean(open);
+        supportMenu.hidden = !shouldOpen;
+        supportMenu.classList.toggle('hidden', !shouldOpen);
+        supportBtn.setAttribute('aria-expanded', String(shouldOpen));
+    }
+
+    function setDrawerOpen(open, restoreFocus) {
+        if (!drawer || !toggleBtn) return;
+        const shouldOpen = Boolean(open);
+        drawer.hidden = !shouldOpen;
+        drawer.classList.toggle('is-open', shouldOpen);
+        if (backdrop) backdrop.hidden = !shouldOpen;
+        toggleBtn.setAttribute('aria-expanded', String(shouldOpen));
+        const icon = toggleBtn.querySelector('i');
+        if (icon) icon.className = shouldOpen ? 'fa-solid fa-xmark' : 'fa-solid fa-bars';
+        document.body.classList.toggle('mobile-nav-open', shouldOpen);
+        if (shouldOpen) {
+            window.closeAllLanguageDropdowns?.();
+            setSupportOpen(false);
+            const firstItem = drawer.querySelector('a, button');
+            if (firstItem) setTimeout(() => firstItem.focus({ preventScroll: true }), 40);
+        } else if (restoreFocus) {
+            toggleBtn.focus({ preventScroll: true });
+        }
+    }
+
+    window.toggleMobileNavDrawer = function (force) {
+        if (!drawer) return;
+        const next = typeof force === 'boolean' ? force : drawer.hidden;
+        setDrawerOpen(next, !next);
+    };
+
+    if (toggleBtn) {
+        toggleBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            window.toggleMobileNavDrawer();
+        });
+    }
+    if (closeBtn) {
+        closeBtn.addEventListener('click', () => setDrawerOpen(false, true));
+    }
+    if (backdrop) {
+        backdrop.addEventListener('click', () => setDrawerOpen(false, true));
+    }
+
+    // Close drawer automatically after selecting any navigation item inside it
+    if (drawer) {
+        drawer.addEventListener('click', (event) => {
+            const item = event.target.closest('a, button');
+            if (!item || item.id === 'mobile-menu-close-btn') return;
+            setDrawerOpen(false, false);
+        });
+    }
+
+    // Desktop Support dropdown
+    if (supportBtn && supportMenu) {
+        supportBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            setSupportOpen(supportMenu.hidden);
+        });
+        supportMenu.addEventListener('click', () => setSupportOpen(false));
+    }
+
+    // Close menus on outside click & Escape key
+    document.addEventListener('click', (event) => {
+        if (supportMenu && !supportMenu.hidden && !event.target.closest('.ocop-nav-dropdown')) {
+            setSupportOpen(false);
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') return;
+        if (supportMenu && !supportMenu.hidden) {
+            setSupportOpen(false);
+            supportBtn?.focus({ preventScroll: true });
+        }
+        if (drawer && !drawer.hidden) {
+            setDrawerOpen(false, true);
+        }
+    });
+
+    // Close mobile drawer when resizing up to desktop
+    const desktopMq = window.matchMedia('(min-width: 1024px)');
+    const handleDesktopChange = () => {
+        if (desktopMq.matches && drawer && !drawer.hidden) setDrawerOpen(false, false);
+        updateNavHeight();
+    };
+    if (desktopMq.addEventListener) desktopMq.addEventListener('change', handleDesktopChange);
+    else if (desktopMq.addListener) desktopMq.addListener(handleDesktopChange);
+
+    // Active section highlight
+    function setActiveNav(key) {
+        document.querySelectorAll('[data-nav-key]').forEach((el) => {
+            const active = el.dataset.navKey === key;
+            el.classList.toggle('is-active', active);
+            if (active) el.setAttribute('aria-current', 'page');
+            else el.removeAttribute('aria-current');
+        });
+    }
+    window.setActiveNavItem = setActiveNav;
+
+    const observedSections = [
+        ['shop-hero', 'home'],
+        ['categories-showcase', 'products'],
+        ['featured-ocop-section', 'products'],
+        ['products-section', 'products'],
+        ['explore-province-section', 'map'],
+        ['stores-showcase-section', 'stores']
+    ];
+
+    if (typeof IntersectionObserver === 'function') {
+        const io = new IntersectionObserver(
+            (entries) => {
+                const visible = entries
+                    .filter((entry) => entry.isIntersecting)
+                    .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+                if (!visible) return;
+                const match = observedSections.find(([id]) => id === visible.target.id);
+                if (match) setActiveNav(match[1]);
+            },
+            { rootMargin: '-20% 0px -60% 0px', threshold: [0.1, 0.35] }
+        );
+        observedSections.forEach(([id]) => {
+            const el = document.getElementById(id);
+            if (el) io.observe(el);
+        });
+    }
+
+    // Intercept intro overlay & scroll-to-top anchor
+    header.addEventListener(
+        'click',
+        (event) => {
+            const target = event.target.closest('button, a');
+            if (!target) return;
+            if (target.closest('.lang-dropdown-container') || target.closest('.ocop-nav-dropdown')) return;
+            const intro = document.getElementById('ocop-intro-overlay');
+            if (intro && !intro.hidden && !intro.classList.contains('hidden')) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+                window.enterOcopMarket?.('all', () => target.click());
+                return;
+            }
+            if (target.matches('a[href="#"]')) {
+                event.preventDefault();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                setActiveNav('home');
+            }
+        },
+        true
+    );
+
+    if (typeof ResizeObserver === 'function') new ResizeObserver(updateNavHeight).observe(header);
+    window.addEventListener('resize', updateNavHeight, { passive: true });
+    updateNavHeight();
 })();
