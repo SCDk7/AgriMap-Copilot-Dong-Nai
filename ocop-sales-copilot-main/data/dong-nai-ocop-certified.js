@@ -10,8 +10,10 @@
 
     const source = Object.freeze({
         decisionNumber: '125/QĐ-UBND',
+        issuingAuthority: 'UBND tỉnh Đồng Nai',
         decisionDate: '14/01/2026',
         batch: 'Đợt 2 năm 2025',
+        validityNote: 'Phụ lục không ghi thời hạn hiệu lực cụ thể',
         url: 'https://dongnai.gov.vn/uploads/binhphuoc/news/2026_01/09pl-kemtheo-125qd-ubnd.pdf'
     });
 
@@ -114,5 +116,105 @@
         `).join('');
     }
 
-    return { source, records, filterRecords, renderPublicList };
+    function normalizeStrict(value) {
+        return normalize(value).replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ');
+    }
+
+    function verifyProduct(product, storeInfo = null) {
+        if (!product || typeof product !== 'object') {
+            return {
+                status: 'INSUFFICIENT_DATA',
+                tone: 'insufficient',
+                label: 'Chưa đủ dữ liệu xác minh',
+                summary: 'Không có dữ liệu sản phẩm để đối chiếu với nguồn OCOP chính thức.',
+                sourceUrl: null,
+                record: null
+            };
+        }
+
+        const provinceRaw = product.province || product.region || '';
+        const normProvince = normalizeStrict(provinceRaw).replace(/^(tinh|thanh pho|tp)\s+/, '');
+        const normName = normalizeStrict(product.name || '');
+        const producerRaw = product.producer || product.producerName || product.cooperative || product.manufacturer || storeInfo?.producerName || '';
+        const normProducer = normalizeStrict(producerRaw);
+        const stars = Number.isFinite(Number(product.stars)) ? Number(product.stars) : null;
+
+        if (!normName || !normProvince) {
+            return {
+                status: 'INSUFFICIENT_DATA',
+                tone: 'insufficient',
+                label: 'Chưa đủ dữ liệu xác minh',
+                summary: 'Thiếu tên sản phẩm hoặc địa phương để đối chiếu với nguồn chứng nhận chính thức.',
+                sourceUrl: null,
+                record: null
+            };
+        }
+
+        const isDongNai = normProvince === 'dong nai';
+        if (!isDongNai) {
+            return {
+                status: 'NOT_FOUND',
+                tone: 'not-found',
+                label: 'Chưa tìm thấy trong nguồn đối chiếu',
+                summary: 'Nguồn đối chiếu chính thức hiện có trên hệ thống chỉ bao gồm phụ lục 25 sản phẩm OCOP 3 sao tỉnh Đồng Nai (QĐ 125/QĐ-UBND). Chưa có dữ liệu đối chiếu chính thức cho địa phương này; điều này không đồng nghĩa sản phẩm không hợp lệ.',
+                sourceUrl: null,
+                record: null
+            };
+        }
+
+        const nameMatches = records.filter(r => normalizeStrict(r.name) === normName);
+        if (!nameMatches.length) {
+            return {
+                status: 'NOT_FOUND',
+                tone: 'not-found',
+                label: 'Chưa tìm thấy trong nguồn đối chiếu',
+                summary: 'Không tìm thấy bản ghi trùng khớp trong phụ lục 25 sản phẩm OCOP 3 sao Đồng Nai (QĐ 125/QĐ-UBND). Việc chưa có trong nguồn đối chiếu này không đồng nghĩa sản phẩm giả hoặc không hợp lệ.',
+                sourceUrl: null,
+                record: null
+            };
+        }
+
+        const exactMatch = nameMatches.find(r =>
+            normProducer &&
+            normalizeStrict(r.producer) === normProducer &&
+            stars === r.stars
+        );
+
+        if (exactMatch) {
+            return {
+                status: 'VERIFIED',
+                tone: 'verified',
+                label: 'Đã xác minh bằng nguồn chính thức',
+                summary: 'Tên sản phẩm, địa phương, chủ thể sản xuất và hạng sao trùng khớp hoàn toàn với hồ sơ trong phụ lục chính thức.',
+                decisionNumber: source.decisionNumber,
+                issuingAuthority: source.issuingAuthority,
+                decisionDate: source.decisionDate,
+                batch: source.batch,
+                validityNote: source.validityNote,
+                sourceUrl: source.url,
+                record: exactMatch
+            };
+        }
+
+        const missingReasons = [];
+        if (!normProducer) missingReasons.push('thiếu thông tin chủ thể sản xuất');
+        else if (!nameMatches.some(r => normalizeStrict(r.producer) === normProducer)) missingReasons.push('chủ thể sản xuất chưa khớp bản ghi chính thức');
+        if (stars === null) missingReasons.push('thiếu hạng sao');
+        else if (!nameMatches.some(r => r.stars === stars)) missingReasons.push(`hạng sao hiển thị (${stars}★) khác hạng sao trong phụ lục (3★)`);
+
+        return {
+            status: 'INSUFFICIENT_DATA',
+            tone: 'insufficient',
+            label: 'Chưa đủ dữ liệu xác minh',
+            summary: `Tìm thấy tên sản phẩm tương ứng trong phụ lục Đồng Nai nhưng chưa đủ căn cứ xác nhận hoàn toàn (${missingReasons.join('; ')}).`,
+            decisionNumber: source.decisionNumber,
+            issuingAuthority: source.issuingAuthority,
+            decisionDate: source.decisionDate,
+            batch: source.batch,
+            sourceUrl: source.url,
+            record: null
+        };
+    }
+
+    return { source, records, filterRecords, renderPublicList, verifyProduct };
 }));

@@ -100,14 +100,8 @@
         }
     });
 
-    // Close mobile drawer when resizing up to desktop
-    const desktopMq = window.matchMedia('(min-width: 1024px)');
-    const handleDesktopChange = () => {
-        if (desktopMq.matches && drawer && !drawer.hidden) setDrawerOpen(false, false);
-        updateNavHeight();
-    };
-    if (desktopMq.addEventListener) desktopMq.addEventListener('change', handleDesktopChange);
-    else if (desktopMq.addListener) desktopMq.addListener(handleDesktopChange);
+    // Update nav height on resize without closing the unified drawer
+    window.addEventListener('resize', updateNavHeight, { passive: true });
 
     // Active section highlight
     function setActiveNav(key) {
