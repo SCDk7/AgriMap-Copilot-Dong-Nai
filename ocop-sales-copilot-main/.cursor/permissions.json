@@ -1,6 +1,0 @@
-{
-  "terminalAllowlist": [
-    "git",
-    "npm test"
-  ]
-}
